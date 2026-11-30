@@ -540,16 +540,18 @@ figure.demo-fig{margin:24px auto 0}
 .ink-band h3{color:var(--ivory);font-size:clamp(20px, 2.2vw, 24px);margin:0 0 6px}
 .ink-band .sub{color:rgba(250,249,245,.64);font-size:13.5px;margin:0 0 28px}
 .score-5{
-  display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));
+  display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));
   border-top:1px solid rgba(250,249,245,.18);
   border-bottom:1px solid rgba(250,249,245,.18);
 }
 .score-cell{
-  padding:20px 14px;border-right:1px solid rgba(250,249,245,.12);
+  padding:20px 18px;border-right:1px solid rgba(250,249,245,.12);
+  border-bottom:1px solid rgba(250,249,245,.12);
   display:flex;flex-direction:column;gap:6px;
 }
-.score-cell:first-child{padding-left:0}
-.score-cell:last-child{border-right:0;padding-right:0}
+.score-cell:nth-child(3n+1){padding-left:0}
+.score-cell:nth-child(3n){border-right:0;padding-right:0}
+.score-cell:nth-last-child(-n+3){border-bottom:0}
 .score-k{font:500 11px/1.2 var(--mono);color:var(--clay);letter-spacing:.06em}
 .score-v{font-family:var(--serif);font-size:clamp(18px, 1.8vw, 22px);font-weight:600;color:var(--ivory);font-variant-numeric:tabular-nums}
 .score-d{font-size:12px;line-height:1.55;color:rgba(250,249,245,.66)}
@@ -1339,26 +1341,35 @@ footer.site-footer{
       </figure>
     </section>
 
-    <!-- 5.5 Data Collection: EGO + UMI (Peg Insertion) -->
-    <section class="case" id="infrastructure">
+    <!-- 5.5 EGO First-Person Data Collection -->
+    <section class="case" id="ego">
       <div class="col">
-        <h3>数据采集：EGO 第一视角与 UMI 示教采集</h3>
-        <p>同时覆盖第一视角手物交互（EGO）与手持示教（UMI）两类核心采集范式，告别原生大面积空洞，以完整清晰的近场三维几何支撑真机策略学习。</p>
+        <h3>第一视角数据采集（EGO）：手部与深度交互重建</h3>
+        <p>在拆包装、接触遮挡与近距离手物交互场景中，清晰分离指尖轮廓与物体表面深度，告别原生大面积空洞，实现完整覆盖与连续三维观测。</p>
       </div>
       <div class="wide">
         <figure class="ed-fig fig-block" style="max-width:760px;margin-inline:auto">
           <div class="ed-frame dark"><img src="./assets/opt/image147.webp" loading="lazy" decoding="async" alt="第一视角手物交互观测、原生深度与 NSL 深度对照"></div>
           <figcaption class="ed-cap"><b>EGO · 第一视角手物交互深度对比</b> — 左上：红外观测；右上：相机原生深度（大面积空洞）；下：DepthCore NSL（手部与物体轮廓连续、完整覆盖）。</figcaption>
         </figure>
+      </div>
+    </section>
 
-        <div class="fig-block fig-grid-2" style="margin-top:32px">
+    <!-- 5.6 UMI Demonstration Collection (Peg Insertion) -->
+    <section class="case" id="umi">
+      <div class="col">
+        <h3>UMI 示教采集：Peg Insertion 对比</h3>
+        <p>对比 RGB 与 Learned active depth 在精密插孔任务中的实机表现。</p>
+      </div>
+      <div class="wide">
+        <div class="fig-block fig-grid-2">
           <figure class="ed-fig">
             <div class="ed-frame dark r-16-9">
               <video controls playsinline muted preload="none" poster="./demo-cache/umi/peg-dp-poster.webp" style="width:100%;height:100%;object-fit:cover">
                 <source src="./demo-cache/umi/peg-dp.mp4" type="video/mp4">
               </video>
             </div>
-            <figcaption class="ed-cap"><b>UMI · Peg Insertion · RGB</b></figcaption>
+            <figcaption class="ed-cap"><b>RGB</b></figcaption>
           </figure>
           <figure class="ed-fig">
             <div class="ed-frame dark r-16-9">
@@ -1366,7 +1377,7 @@ footer.site-footer{
                 <source src="./demo-cache/umi/peg-dp3.mp4" type="video/mp4">
               </video>
             </div>
-            <figcaption class="ed-cap"><span class="accent">UMI · Peg Insertion · Learned active depth</span></figcaption>
+            <figcaption class="ed-cap"><span class="accent">Learned active depth</span></figcaption>
           </figure>
         </div>
       </div>
@@ -1379,14 +1390,14 @@ footer.site-footer{
       <span class="sec-num">06 · 总结</span>
       <h2>重新定义 Physical AI 的三维感知标准</h2>
       <p>
-        为每一颗像素赋予三维坐标，DepthCore 以 AI-Native 神经结构光全面赋能机器人精密操作、长时序建图、自主导航、空间推理与手物数据采集。
+        为每一颗像素赋予三维坐标，DepthCore 以 AI-Native 神经结构光全面赋能机器人精密操作、长时序建图、自主导航、空间推理以及 EGO / UMI 数据采集。
       </p>
     </div>
 
     <div class="wide">
       <div class="ink-band">
-        <h3>DepthCore NSL · 五大 Physical AI 任务实测总览</h3>
-        <p class="sub">全面提升操作成功率、建图一致性、导航精度、空间理解与手物采集质量</p>
+        <h3>DepthCore NSL · Physical AI 任务实测总览</h3>
+        <p class="sub">全面提升操作成功率、建图一致性、导航精度、空间理解与数采质量</p>
 
         <div class="score-5">
           <div class="score-cell">
@@ -1410,9 +1421,14 @@ footer.site-footer{
             <span class="score-d">GRScenes-SI 相对距离与自中心方位判别追平真值</span>
           </div>
           <div class="score-cell">
-            <span class="score-k">05 · 数据采集</span>
-            <span class="score-v">EGO + UMI</span>
-            <span class="score-d">覆盖第一视角手物交互与 UMI 示教采集，完整覆盖近场几何</span>
+            <span class="score-k">05 · EGO 采集</span>
+            <span class="score-v">完整覆盖</span>
+            <span class="score-d">第一视角手部与物体边界清晰分离，告别原生大面积空洞</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-k">06 · UMI 示教</span>
+            <span class="score-v">Peg Insertion</span>
+            <span class="score-d">Learned active depth 助力精密插孔稳定完成</span>
           </div>
         </div>
 
