@@ -1,0 +1,1985 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DepthCore · 三维感知的过去、现在与未来</title>
+<meta name="description" content="深核智能（DepthCore）：先于行业 8 年布局学习式三维感知，以单帧神经结构光（NSL）重新定义 Physical AI 深度感知标准。">
+<link rel="icon" type="image/svg+xml" href="./demo-cache/media/depthcore-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./demo-cache/manipulation.css" onerror="this.href='https://depthcore-intelligence.github.io/demo/manipulation.css'">
+<style>
+/* ==========================================================================
+   DepthCore Brand Identity V1.0 · Swiss Editorial & Research Publication Layout
+   严格遵循品牌三色：墨黑 #141413 · 象牙白 #FAF9F5 · 陶土橙 #D97757
+   字体规范：Noto Serif SC (600) + Noto Sans SC (400/500)
+   ========================================================================== */
+:root{
+  /* Brand Core (Strict) */
+  --ink:#141413;
+  --ink-2:#4A4944;
+  --ink-3:#7D7A72;
+  --ivory:#FAF9F5;
+  --paper:#F2EFE8;
+  --kraft:#E6E1D6;
+  --clay:#D97757;
+  --line:rgba(20,20,19,.11);
+  --line-strong:rgba(20,20,19,.22);
+  --stage:#141413;
+
+  /* Demo data-series colors (ONLY used inside benchmark charts/videos to match trajectory lines) */
+  --nsl:#02A982; --tradsl:#F38A40; --da2:#9972E2; --gt:#488AF3; --lingbot:#D9A62E; --raw:#A8A49A;
+  --ok:#3D7A56; --no:#B4493B;
+  --soft:#EFEDE6;
+  --dcgrad:linear-gradient(90deg,rgb(94,79,162) 0.0%,rgb(63,150,182) 12.5%,rgb(137,207,164) 25.1%,rgb(216,239,154) 37.6%,rgb(254,254,189) 50.2%,rgb(253,210,127) 62.7%,rgb(248,139,81) 75.3%,rgb(219,72,76) 87.8%,rgb(158,1,66) 100%);
+
+  /* Typography */
+  --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+  --sans:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+
+  /* Fluid Layout Measures */
+  --gutter:clamp(18px, 4vw, 40px);
+  --col:680px;
+  --wide:1080px;
+  color-scheme:light;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{
+  -webkit-text-size-adjust:100%;
+  scroll-behavior:smooth;
+  scroll-padding-top:72px;
+  overflow-x:clip;
+}
+body{
+  margin:0;
+  background:var(--ivory);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:clamp(15px, 1.05vw, 16.5px);
+  line-height:1.88;
+  letter-spacing:.005em;
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+img,video,svg,canvas{max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,.track:focus-visible,a:focus-visible{outline:2px solid var(--clay);outline-offset:3px;border-radius:3px}
+
+/* ---------- Layout Containers ---------- */
+.page{padding-inline:max(var(--gutter), env(safe-area-inset-left, 0px))}
+.col{width:100%;max-width:var(--col);margin-inline:auto}
+.wide{width:100%;max-width:var(--wide);margin-inline:auto}
+
+/* ---------- Top Header (Swiss Minimal) ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(250,249,245,.94);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:var(--wide);margin-inline:auto;
+  padding:14px max(var(--gutter), env(safe-area-inset-left, 0px));
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{display:inline-flex;align-items:center;flex:none;text-decoration:none}
+.brand img{height:clamp(22px, 2.2vw, 26px);width:auto;display:block}
+.topnav{
+  display:flex;align-items:center;gap:clamp(14px, 2vw, 26px);
+  overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  font-size:13px;font-weight:500;color:var(--ink-3);text-decoration:none;
+  white-space:nowrap;transition:color .18s;padding:2px 0;
+}
+.topnav a:hover{color:var(--ink)}
+
+/* ---------- Editorial Typography ---------- */
+.sec-num{
+  display:block;
+  font:500 12px/1 var(--mono);
+  letter-spacing:.12em;
+  color:var(--clay);
+  margin:0 0 12px;
+}
+h1{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(32px, 4.6vw, 52px);
+  line-height:1.18;letter-spacing:-.015em;
+  color:var(--ink);
+  margin:0 0 clamp(18px, 2.4vw, 26px);
+  text-wrap:balance;
+}
+h2{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(24px, 3vw, 34px);
+  line-height:1.28;letter-spacing:-.012em;
+  color:var(--ink);
+  margin:0 0 16px;
+  text-wrap:balance;
+}
+h3{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(18px, 2vw, 22px);
+  line-height:1.38;
+  color:var(--ink);
+  margin:0 0 10px;
+}
+p{margin:0 0 16px;color:var(--ink-2)}
+p:last-child{margin-bottom:0}
+p b,p strong{color:var(--ink);font-weight:600}
+
+/* ---------- Hero ---------- */
+.hero{padding:clamp(48px, 8vw, 96px) 0 clamp(32px, 5vw, 56px)}
+.hero-lead{
+  font-size:clamp(16.5px, 1.55vw, 19px);
+  line-height:1.82;
+  color:var(--ink-2);
+  margin:0;
+}
+
+/* Swiss Key Metrics Band (Hairline Rules, Zero Boxy Cards) */
+.metrics-band{
+  margin-top:clamp(36px, 5vw, 56px);
+  border-top:1px solid var(--ink);
+  border-bottom:1px solid var(--line-strong);
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+}
+.metric-cell{
+  padding:clamp(18px, 2.4vw, 26px) clamp(14px, 1.8vw, 22px);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:6px;
+}
+.metric-cell:first-child{padding-left:0}
+.metric-cell:last-child{border-right:0;padding-right:0}
+.metric-val{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(26px, 3vw, 36px);
+  line-height:1.12;letter-spacing:-.02em;
+  color:var(--clay);font-variant-numeric:tabular-nums;
+}
+.metric-val.clay{color:var(--clay)}
+.metric-label{font-size:13.5px;font-weight:500;color:var(--ink)}
+.metric-note{font-size:12px;line-height:1.55;color:var(--ink-3)}
+
+/* ---------- Sections & Hairline Dividers ---------- */
+.chapter{
+  padding-top:clamp(56px, 8vw, 96px);
+  margin-top:clamp(48px, 6vw, 72px);
+  border-top:1px solid var(--line);
+}
+.chapter.first{margin-top:0;border-top:0}
+.subblock{margin-top:clamp(40px, 5.5vw, 64px)}
+
+/* Editorial Pull-Quote / Thesis */
+.pullquote{
+  margin:28px 0 0;
+  padding:4px 0 4px 20px;
+  border-left:2px solid var(--clay);
+}
+.pullquote p{
+  font-family:var(--serif);font-weight:500;
+  font-size:clamp(16px, 1.4vw, 18px);
+  line-height:1.75;color:var(--ink);
+}
+
+/* ---------- Editorial Figures (No Floating Badges, Clean Captions Below) ---------- */
+.fig-block{margin:clamp(28px, 4vw, 44px) auto 0}
+.fig-grid-2{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:clamp(16px, 2.2vw, 28px)}
+.fig-grid-3{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:clamp(16px, 2vw, 24px)}
+.fig-grid-4{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:clamp(12px, 1.6vw, 20px)}
+
+.ed-fig{margin:0;display:flex;flex-direction:column;gap:10px}
+.ed-frame{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:4px;
+  overflow:hidden;
+}
+.ed-frame.dark{background:var(--ink);border-color:rgba(20,20,19,.16)}
+.ed-frame.pad{padding:clamp(10px, 1.5vw, 18px)}
+.ed-frame img,.ed-frame video{width:100%;height:auto;display:block}
+.ed-frame.r-16-9{aspect-ratio:16/9}
+.ed-frame.r-4-3{aspect-ratio:4/3}
+.ed-frame.r-5-3{aspect-ratio:5/3}
+.ed-frame.r-16-9 img,.ed-frame.r-4-3 img,.ed-frame.r-5-3 img{height:100%;object-fit:cover}
+.ed-frame.paper-sheet{
+  aspect-ratio:4/3.8;padding:14px;display:grid;place-items:center;background:#fff;
+}
+.ed-frame.paper-sheet img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.ed-cap{
+  font-size:12.5px;line-height:1.65;color:var(--ink-3);
+}
+.ed-cap b{color:var(--ink);font-weight:500}
+.ed-cap .accent{color:var(--clay);font-weight:500}
+
+/* ---------- Swiss Data / Timeline / Comparison Tables ---------- */
+.swiss-panel{
+  margin-top:clamp(28px, 4vw, 40px);
+  padding:clamp(20px, 3vw, 32px) 0;
+  border-top:1px solid var(--ink);
+  border-bottom:1px solid var(--line-strong);
+}
+.swiss-panel-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.swiss-panel-head h3{margin:0}
+.swiss-panel-head span{font:11.5px/1.4 var(--mono);color:var(--ink-3)}
+
+/* 1D / 2D / 3D Horizontal Progression */
+.era-row{
+  display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:clamp(16px, 2.4vw, 28px);
+}
+.era-item{
+  padding-top:14px;border-top:1px solid var(--line-strong);
+  display:flex;flex-direction:column;gap:6px;
+}
+.era-item.current{border-top:2px solid var(--clay)}
+.era-kicker{font:500 11px/1.2 var(--mono);color:var(--ink-3);letter-spacing:.08em}
+.era-item.current .era-kicker{color:var(--clay)}
+.era-item h4{font-family:var(--serif);font-size:18px;font-weight:600;margin:2px 0 4px;color:var(--ink)}
+.era-item p{font-size:13.5px;line-height:1.7;margin:0}
+
+/* 2D vs 3D Data Scale Bars (Strictly Ink & Clay) */
+.scale-bars{
+  margin-top:26px;padding-top:22px;border-top:1px solid var(--line);
+  display:grid;gap:12px;
+}
+.scale-row{
+  display:grid;grid-template-columns:minmax(115px, 165px) minmax(0, 1fr) minmax(84px, 110px);
+  align-items:center;gap:14px;font-size:13px;
+}
+.scale-row .name{color:var(--ink);font-weight:500}
+.scale-row .track-bar{height:7px;background:var(--kraft);border-radius:1px;overflow:hidden}
+.scale-row .fill-bar{height:100%;background:var(--ink)}
+.scale-row.is-3d .fill-bar{background:var(--clay)}
+.scale-row .num{font:500 12px/1 var(--mono);text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+/* Clean Swiss Data Table (matches Brand PDF Page 4 / Page 8) */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:24px}
+.swiss-table{
+  width:100%;border-collapse:collapse;font-size:14px;min-width:520px;
+}
+.swiss-table th,.swiss-table td{
+  padding:13px 12px;border-bottom:1px solid var(--line);
+  text-align:left;vertical-align:top;line-height:1.6;
+}
+.swiss-table thead th{
+  border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
+  font-size:12px;font-weight:500;color:var(--ink-3);letter-spacing:.02em;
+}
+.swiss-table td.num,.swiss-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.swiss-table tbody tr.hl td{
+  background:rgba(217,119,87,.06);color:var(--ink);font-weight:500;
+}
+.swiss-table tbody tr.hl td:first-child,.swiss-table tbody tr.hl td.em{color:var(--clay);font-weight:700}
+
+/* Two-column editorial notes under Architecture */
+.notes-3{
+  display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:clamp(16px, 2.2vw, 28px);
+  margin-top:20px;padding-top:18px;border-top:1px solid var(--line);
+}
+.notes-3 h4{font-family:var(--serif);font-size:15px;font-weight:600;margin:0 0 6px;color:var(--ink)}
+.notes-3 p{font-size:13px;line-height:1.7;color:var(--ink-2);margin:0}
+
+/* ---------- Demo Interactive Sections (Original Functional CSS, Brand-Harmonized) ---------- */
+section.case{padding-top:clamp(44px, 6vw, 72px)}
+figure.demo-fig{margin:24px auto 0}
+.cap{font-size:13.5px;color:var(--ink-2);text-align:center;margin:0 0 12px;min-height:1.8em;text-wrap:balance}
+.cap b{color:var(--ink);font-weight:500}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.5203fr);align-items:start;gap:6px;background:var(--stage);padding:6px;border-radius:8px}
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tile{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:4px;background:#000}
+.tile canvas,.tile img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;background:#000 center/cover no-repeat}
+.tile img.recon{object-fit:contain;background:#171F18}
+.tag,.chip{position:absolute;z-index:2;font-size:12px;line-height:1.6;color:#fff;padding:1px 8px;border-radius:3px;background:rgba(20,20,19,.74);white-space:nowrap}
+.tag{left:8px;top:8px;font-weight:700;border-left:3px solid var(--c)}
+.chip{right:8px;bottom:8px}
+.mark{font-weight:700;margin-left:4px}
+.mark.ok{color:#8FD3A8} .mark.no{color:#F29C8A}
+.tile .dep{position:absolute;inset:auto auto 8px 8px;width:26%;height:auto;aspect-ratio:4/3;border-radius:3px;box-shadow:0 0 0 1px rgba(250,249,245,.5);opacity:0;transition:opacity .3s}
+.ready .tile .dep{opacity:1}
+.veil{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;background:rgba(20,20,19,.62);color:var(--ivory);font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.veil.on{opacity:1}
+.veil small{display:block;font-size:12px;color:rgba(250,249,245,.7)}
+.map{position:relative;aspect-ratio:666/960;width:100%;border-radius:4px;overflow:hidden;background:#B49C84}
+.map>canvas,.map>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map canvas{background:#B49C84 url(./demo-cache/media/topview-poster.jpg) center/cover no-repeat}
+.key{position:absolute;left:8px;top:8px;z-index:2;display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:4px;background:rgba(20,20,19,.74);font-size:11px;line-height:1.35;color:rgba(250,249,245,.92);max-width:calc(100% - 16px)}
+.key span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.key svg{flex:none;width:16px;height:12px;overflow:visible}
+.key i{flex:none;width:16px;height:3px;border-radius:2px;background:var(--c)}
+.key hr{border:0;border-top:1px solid rgba(250,249,245,.18);margin:1px 0}
+
+.ctrl{display:flex;align-items:center;gap:14px;margin-top:12px;min-height:34px}
+.results{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+.results li{display:inline-flex;align-items:baseline;gap:6px}
+.results b{color:var(--c);font-weight:700}
+.results .ok{color:var(--ok);font-weight:700} .results .no{color:var(--no);font-weight:700}
+.results .gt{color:var(--ink-3)}
+.results .gt strong{color:var(--ink);font-weight:500}
+
+.play{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--ivory);display:grid;place-items:center;flex:none;transition:background .18s}
+.play:hover{background:var(--clay)}
+.play[disabled]{opacity:.4;cursor:progress}
+.play svg{width:13px;height:13px}
+.track{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
+.segs{position:absolute;left:0;right:0;top:4px;height:6px;display:flex;gap:2px}
+.segs div{position:relative;height:100%;background:rgba(20,20,19,.10);border-radius:2px;overflow:hidden}
+.segs i{position:absolute;inset:0;width:0;background:var(--ink)}
+.segs .cur i{background:var(--clay)}
+.labels{position:absolute;left:0;right:0;top:14px;display:flex;gap:2px;font-size:11px;line-height:1.3;color:var(--ink-3);pointer-events:none}
+.labels span{overflow:hidden;white-space:nowrap;min-width:0}
+.labels .cur{color:var(--clay);font-weight:500}
+.time{font-family:var(--mono);font-size:12px;color:var(--ink-3);flex:none;font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+
+.ctrl.sp{justify-content:space-between;flex-wrap:wrap;gap:10px}
+.seg{display:inline-flex;padding:3px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
+.seg button{padding:3px 11px;border-radius:4px;font-size:13px;line-height:1.7;color:var(--ink-2);transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--ivory)}
+
+.stage.dc{display:block;position:relative}
+.six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tile.w{aspect-ratio:16/9;cursor:grab;touch-action:pan-y}
+.zoomed .tile.w{touch-action:none}
+.tile.w:active{cursor:grabbing}
+.tile.w canvas{background:#182430}
+.tile.w .chip{display:flex;gap:12px;font-variant-numeric:tabular-nums}
+.tile.w .chip b{font-weight:700}
+.stage.dc .veil{border-radius:8px}
+.ctrl-r{display:flex;gap:10px;flex-wrap:wrap}
+#dcScene{flex-wrap:wrap}
+.dclegend{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:13px;color:var(--ink-2)}
+.depthkey{display:inline-flex;align-items:center;gap:7px;color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.depthkey i{display:block;width:120px;height:6px;border-radius:2px;background:var(--dcgrad)}
+
+.perf-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:clamp(20px, 3vw, 36px);margin:34px auto 0}
+.perf-block h3{font-size:17px;margin:0 0 4px}
+.perf-sub{font-size:12px;color:var(--ink-3);margin:0 0 12px}
+.perf-note{font-size:12.5px;color:var(--ink-2);margin:10px 0 0}
+
+/* Fisheye On-Demand Bar */
+.fisheye-box{
+  margin-top:20px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line-strong);
+}
+.fisheye-bar{
+  padding:20px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+}
+.fisheye-bar b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+.fisheye-bar span{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.btn-ink{
+  padding:9px 18px;border-radius:4px;background:var(--ink);color:var(--ivory);
+  font-size:13px;font-weight:500;transition:background .18s;white-space:nowrap;
+}
+.btn-ink:hover{background:var(--clay)}
+.fisheye-frame{display:block;width:100%;height:760px;border:0;background:var(--ivory);overflow:hidden}
+
+/* ---------- Closing Ink Band (Strict Brand Page 1 / Page 9 Ink + Ivory + Clay) ---------- */
+.ink-band{
+  margin-top:clamp(32px, 5vw, 48px);
+  background:var(--ink);
+  color:var(--ivory);
+  border-radius:6px;
+  padding:clamp(28px, 4.5vw, 48px) clamp(22px, 4vw, 44px);
+}
+.ink-band h3{color:var(--ivory);font-size:clamp(20px, 2.2vw, 24px);margin:0 0 6px}
+.ink-band .sub{color:rgba(250,249,245,.64);font-size:13.5px;margin:0 0 28px}
+.score-5{
+  display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));
+  border-top:1px solid rgba(250,249,245,.18);
+  border-bottom:1px solid rgba(250,249,245,.18);
+}
+.score-cell{
+  padding:20px 14px;border-right:1px solid rgba(250,249,245,.12);
+  display:flex;flex-direction:column;gap:6px;
+}
+.score-cell:first-child{padding-left:0}
+.score-cell:last-child{border-right:0;padding-right:0}
+.score-k{font:500 11px/1.2 var(--mono);color:var(--clay);letter-spacing:.06em}
+.score-v{font-family:var(--serif);font-size:clamp(18px, 1.8vw, 22px);font-weight:600;color:var(--ivory);font-variant-numeric:tabular-nums}
+.score-d{font-size:12px;line-height:1.55;color:rgba(250,249,245,.66)}
+
+.thesis-3{
+  display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:clamp(18px, 2.6vw, 32px);
+  margin-top:28px;
+}
+.thesis-3 h4{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--ivory);margin:0 0 8px}
+.thesis-3 p{font-size:13px;line-height:1.72;color:rgba(250,249,245,.70);margin:0}
+
+/* ---------- Footer ---------- */
+footer.site-footer{
+  margin-top:clamp(56px, 8vw, 92px);
+  padding:24px 0 40px;
+  border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  font-size:12px;color:var(--ink-3);
+}
+
+.man-status.loading::after{content:' …';animation:pulse-loader 1.2s ease-in-out infinite}
+@keyframes pulse-loader{0%,100%{opacity:.48}50%{opacity:1}}
+#atlas{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+
+/* ---------- Rock-Solid Responsive Breakpoints (Tablet, Phone, High Zoom) ---------- */
+@media (max-width:1024px){
+  .metrics-band{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .metric-cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 16px}
+  .metric-cell:nth-child(2n){border-right:0}
+  .metric-cell:nth-child(odd){padding-left:0}
+  .metric-cell:nth-last-child(-n+2){border-bottom:0}
+  .fig-grid-4{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .score-5{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .score-cell{border-bottom:1px solid rgba(250,249,245,.12);padding:16px 14px}
+  .score-cell:nth-child(2n){border-right:0}
+  .score-cell:nth-child(odd){padding-left:0}
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .map{width:min(100%, 340px);margin:0 auto}
+}
+@media (max-width:820px){
+  .era-row,.fig-grid-3,.notes-3,.perf-grid,.thesis-3{grid-template-columns:minmax(0, 1fr)}
+  .fig-grid-2{grid-template-columns:minmax(0, 1fr)}
+  .six{grid-template-columns:minmax(0, 1fr)}
+}
+@media (max-width:560px){
+  .topbar-inner{padding-block:12px;gap:12px}
+  .metrics-band,.fig-grid-4,.score-5{grid-template-columns:minmax(0, 1fr)}
+  .metric-cell,.score-cell{border-right:0;padding:16px 0;border-bottom:1px solid var(--line)}
+  .score-cell{border-bottom-color:rgba(250,249,245,.12)}
+  .metric-cell:last-child,.score-cell:last-child{border-bottom:0}
+  .scale-row{grid-template-columns:108px minmax(0, 1fr) 78px;gap:10px;font-size:12px}
+  .labels{display:none}
+  .track{height:14px}
+  .time{min-width:auto}
+  .tile .dep{width:30%}
+  .tag,.chip{font-size:11px;padding:0 6px}
+  .ctrl.sp{justify-content:center}
+  #dcScene button{padding:3px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="DepthCore 首页">
+      <img src="./demo-cache/media/depthcore-logo.svg" onerror="this.src='https://depthcore-intelligence.github.io/demo/media/depthcore-logo.svg'" alt="DepthCore 深度核芯科技">
+    </a>
+    <nav class="topnav" aria-label="章节导航">
+      <a href="#inflection">时代背景</a>
+      <a href="#technology">技术路线</a>
+      <a href="#breakthrough">核心突破</a>
+      <a href="#benchmark">实测基准</a>
+      <a href="#embodied">具身落地</a>
+      <a href="#moat">总结</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page" id="top">
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <div class="col">
+      <h1>三维感知的过去、现在与未来</h1>
+      <p class="hero-lead">
+        人工智能正从一维语言、二维视觉迈向三维物理世界。深度感知，是机器人把“看懂”转化为“做到”的唯一几何接口。<b>DepthCore 先于行业 8 年布局 Learning 路线</b>，首创<b>单帧神经结构光（NSL）</b>，将主动双目三维感知的精度与完整度推向工业级边界。
+      </p>
+    </div>
+
+    <div class="wide">
+      <div class="metrics-band" aria-label="核心实测指标">
+        <div class="metric-cell">
+          <div class="metric-val">−73%</div>
+          <div class="metric-label">平均深度误差骤降</div>
+          <div class="metric-note">多物体基准 MAE 由 18.40 mm 降至 4.96 mm</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">96.86%</div>
+          <div class="metric-label">复杂材质有效覆盖率</div>
+          <div class="metric-note">透明瓶、玻璃与高反光面完整重建（原生 74.38%）</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">0.076 mm</div>
+          <div class="metric-label">近距逐像素重复精度</div>
+          <div class="metric-note">20 cm 处 1σ 稳定度 76 微米，原生无法可靠评价</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">20 → 100</div>
+          <div class="metric-label">精密操作满分通关</div>
+          <div class="metric-note">同一 Agent 仅替换深度输入，试管操作从失败跃升满分</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 01 · 时代背景 ==================== -->
+  <section class="chapter first" id="inflection">
+    <div class="col">
+      <span class="sec-num">01 · PHYSICAL AI 时代拐点</span>
+      <h2>为什么三维感知是具身智能的“镜头与 CMOS”？</h2>
+      <p>
+        过去十年，大语言模型与视频生成模型的爆发常被归功于<b>数据、算法与算力</b>。但在这一铁三角背后，还藏着更底层的第四根支柱——<b>低成本图像传感器的普及</b>。正是数十亿颗消费级镜头持续将二维世界数字化，才催生了 ImageNet（1,500 万）与 LAION-5B（50 亿）的海量视觉燃料。
+      </p>
+      <p>
+        今天，AI 正向三维物理世界演进。视觉大模型已经可以认出“杯子”与“柜子”，但要让机械臂伸手抓取并平稳放入柜内，机器人必须精确知道<b>物体在哪里、柜内有多深、指尖离杯壁还差几毫米</b>。
+      </p>
+      <blockquote class="pullquote">
+        <p>今天 3D 数据集规模仍落后 2D 三个数量级，根源在于高质量三维传感器的成本与精度门槛。谁能用低成本硬件输出毫米级、全材质的三维感知，谁就握住了 Physical AI 的眼睛与数据入口。</p>
+      </blockquote>
+    </div>
+
+    <div class="wide">
+      <div class="swiss-panel">
+        <div class="swiss-panel-head">
+          <h3>从一维语言到三维物理世界</h3>
+          <span>AI DIMENSION EXPANSION · 2D VS 3D DATA SCALE</span>
+        </div>
+        <div class="era-row">
+          <div class="era-item">
+            <span class="era-kicker">2022 · 1D SEQUENCE</span>
+            <h4>一维自然语言</h4>
+            <p>ChatGPT 等语言模型确立智能范式，互联网文本提供近乎无限的一维训练语料。</p>
+          </div>
+          <div class="era-item">
+            <span class="era-kicker">2024 · 2D PIXELS</span>
+            <h4>二维图像与视频</h4>
+            <p>Sora 与多模态模型理解平面像素，背后是低成本 CMOS 相机普及带来的 50 亿级图像红利。</p>
+          </div>
+          <div class="era-item current">
+            <span class="era-kicker">2026+ · 3D PHYSICAL AI</span>
+            <h4>三维空间场景</h4>
+            <p>RGB 识别目标，<b>Depth / 3D 解算空间位置与避障路径</b>，是理解通往动作执行的唯一接口。</p>
+          </div>
+        </div>
+
+        <div class="scale-bars" aria-label="2D 与 3D 数据集规模对比">
+          <div class="scale-row">
+            <span class="name">2D · LAION-5B</span>
+            <div class="track-bar"><div class="fill-bar" style="width:100%"></div></div>
+            <span class="num">5,000,000,000</span>
+          </div>
+          <div class="scale-row">
+            <span class="name">2D · ImageNet</span>
+            <div class="track-bar"><div class="fill-bar" style="width:36%;opacity:.65"></div></div>
+            <span class="num">15,000,000</span>
+          </div>
+          <div class="scale-row is-3d">
+            <span class="name">3D · Objaverse-XL</span>
+            <div class="track-bar"><div class="fill-bar" style="width:24%"></div></div>
+            <span class="num">10,000,000+</span>
+          </div>
+          <div class="scale-row is-3d">
+            <span class="name">3D · Objaverse</span>
+            <div class="track-bar"><div class="fill-bar" style="width:7%;opacity:.8"></div></div>
+            <span class="num">800,000+</span>
+          </div>
+          <div class="scale-row is-3d">
+            <span class="name">3D · ShapeNet</span>
+            <div class="track-bar"><div class="fill-bar" style="width:2%;opacity:.65"></div></div>
+            <span class="num">50,000+</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PPT Slide 5/6: Four 3D Sensor Families -->
+      <div class="fig-block fig-grid-4">
+        <figure class="ed-fig">
+          <div class="ed-frame r-4-3"><img src="./assets/opt/image14.jpg" loading="lazy" decoding="async" alt="双目与多视角相机"></div>
+          <figcaption class="ed-cap"><b>空间测量 · 相机</b> — 模拟人眼视差，但面对白墙等弱纹理区难以匹配。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame r-4-3"><img src="./assets/opt/image17.jpg" loading="lazy" decoding="async" alt="主动结构光传感器"></div>
+          <figcaption class="ed-cap"><span class="accent">空间测量 · 主动结构光</span> — 主动投射纹理光斑，室内近距精度潜力最高。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame r-4-3"><img src="./assets/opt/image15.jpg" loading="lazy" decoding="async" alt="激光雷达 LiDAR"></div>
+          <figcaption class="ed-cap"><b>时间测量 · 激光雷达</b> — 适合室外百米级扫描，室内近距点云稀疏。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame r-4-3"><img src="./assets/opt/image16.jpg" loading="lazy" decoding="async" alt="飞行时间与单光子传感器"></div>
+          <figcaption class="ed-cap"><b>时间测量 · ToF / 单光子</b> — 室内极易受多径反射与反光串扰影响。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 02 · 技术路线与痛点 ==================== -->
+  <section class="chapter" id="technology">
+    <div class="col">
+      <span class="sec-num">02 · 路线分野与行业死穴</span>
+      <h2>为什么室外激光雷达救不了室内具身智能？</h2>
+      <p>
+        三维传感器的物理路线清晰地分为<b>时间测量（LiDAR / iToF）</b>与<b>空间三角测量（双目 / 主动结构光）</b>。激光雷达擅长室外百米级大场景感知，但进入家庭与工厂的桌面级操作时，机器人面对的是高反光黑玻璃灶台、透明水瓶和毫米级旋钮，需要像素级稠密深度。
+      </p>
+    </div>
+
+    <!-- PPT Slide 10: Outdoor LiDAR vs Indoor Fine Depth -->
+    <div class="wide">
+      <div class="fig-block fig-grid-2">
+        <figure class="ed-fig">
+          <div class="ed-frame r-16-9"><img src="./assets/opt/image25.jpg" loading="lazy" decoding="async" alt="室外激光雷达扫描示意"></div>
+          <figcaption class="ed-cap"><b>室外大范围 · 扫描式 LiDAR</b> — 光往返 20 ns 对应约 3 m，适合百米级宏观定位，近距细物体受采样密度限制。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame r-16-9"><img src="./assets/opt/image26.jpg" loading="lazy" decoding="async" alt="室内具身机器人面对反光黑玻璃灶台"></div>
+          <figcaption class="ed-cap"><b>室内精细操作 · 真实痛点</b> — 面对反光黑玻璃灶台与精细旋钮，多径反射与传统匹配失真会让机器人失去空间坐标。</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="col subblock">
+      <h3>主动结构光的物理优势，与传统算法的玻璃天花板</h3>
+      <p>
+        <b>主动结构光</b>通过投射不可见红外散斑，为纯白桌面与光滑表面“注入高密度纹理”，成为室内精细感知的最优硬件形态。然而，现有消费级单帧模组（RealSense / 奥比）仍采用手工设计的 <b>Pattern Match（几何模板匹配）</b>——一旦遇到透明塑料瓶或高反光镜面，散斑折射与吸收会令原生深度大面积破碎、漏测。
+      </p>
+    </div>
+
+    <!-- PPT Slide 14 (Speckle off/on) + Slide 34 (Failure cases) -->
+    <div class="wide">
+      <div class="fig-block fig-grid-2">
+        <figure class="ed-fig">
+          <div class="ed-frame dark r-16-9"><img src="./assets/opt/image36.jpg" loading="lazy" decoding="async" alt="关闭投影时的红外图像"></div>
+          <figcaption class="ed-cap"><b>关闭散斑投影（Gemini 335L）</b> — 光滑桌面与纯色背景缺乏纹理特征，被动双目难以匹配。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame dark r-16-9"><img src="./assets/opt/image38.jpg" loading="lazy" decoding="async" alt="开启散斑投影后的红外图像"></div>
+          <figcaption class="ed-cap"><span class="accent">开启主动散斑投影</span> — 高密度红外散斑均匀覆盖桌面与物体，为三角测距注入强特征。</figcaption>
+        </figure>
+      </div>
+
+      <div class="fig-block fig-grid-4">
+        <figure class="ed-fig">
+          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image69.jpg" loading="lazy" decoding="async" alt="透明塑料瓶红外观测"></div>
+          <figcaption class="ed-cap"><b>透明塑料瓶 · 红外观测</b> — 散斑穿透瓶身产生折射。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image70.png" loading="lazy" decoding="async" alt="透明塑料瓶原生深度漏测"></div>
+          <figcaption class="ed-cap"><b>原生深度 · 瓶身破碎</b> — 黑色区域均为深度空洞。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image71.jpg" loading="lazy" decoding="async" alt="高反光镜子红外观测"></div>
+          <figcaption class="ed-cap"><b>高反光镜子 · 红外观测</b> — 镜面反射导致散斑消失。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image72.png" loading="lazy" decoding="async" alt="高反光镜子原生深度漏测"></div>
+          <figcaption class="ed-cap"><b>原生深度 · 大面积漏测</b> — 倾斜镜面整体缺失。</figcaption>
+        </figure>
+      </div>
+
+      <!-- Swiss Comparison Table -->
+      <div class="table-wrap" style="margin-top:36px">
+        <table class="swiss-table">
+          <thead>
+            <tr>
+              <th>技术路线</th>
+              <th>测距原理</th>
+              <th>室内近距精度</th>
+              <th>透明 / 高反光材质</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>激光雷达 LiDAR</td>
+              <td>脉冲飞行时间（时间测量）</td>
+              <td>离散点云，近距稀疏</td>
+              <td>细边缘采样不足</td>
+            </tr>
+            <tr>
+              <td>飞行时间 iToF</td>
+              <td>调制光相位差（时间测量）</td>
+              <td>边界混合糊化</td>
+              <td>易受室内多径反光干扰</td>
+            </tr>
+            <tr>
+              <td>传统单帧结构光</td>
+              <td>散斑投影 + Pattern Match</td>
+              <td>弱纹理有效，细结构易坏</td>
+              <td>大面积空洞（覆盖 74.38%）</td>
+            </tr>
+            <tr class="hl">
+              <td>DepthCore NSL</td>
+              <td>已知投影约束 + 神经结构光解码</td>
+              <td>亚毫米级稠密重建</td>
+              <td>96.86% 完整覆盖，透明与镜面稳定重建</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 03 · 8 年突破、论文与架构 ==================== -->
+  <section class="chapter" id="breakthrough">
+    <div class="col">
+      <span class="sec-num">03 · 8 年先发与核心突破</span>
+      <h2>先于行业 8 年押注 Learning 路线：三代顶会定义新范式</h2>
+      <p>
+        当行业还在给传统几何匹配修补后处理时，DepthCore 团队自 2018 年起便系统推进 <b>AI-Native 学习式主动三维感知</b>。历经三代原创顶会研究——从可学习图案、真实光学联合优化，到 2025 年单帧神经结构光解码（NSL），将感知能力推升至传统方案的 <b>2.5× 至 10.0×</b>。
+      </p>
+    </div>
+
+    <!-- PPT Slide 35: 8-Year Learning Route vs Traditional Pattern Match Curve (Brand Palette) -->
+    <div class="wide">
+      <div class="swiss-panel" style="margin-bottom:28px">
+        <div class="swiss-panel-head">
+          <h3>技术路线演进：Learning 路线 vs 传统 Pattern Match</h3>
+          <span>2010 — 2026 · 感知质量代际跨越</span>
+        </div>
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+          <svg viewBox="0 0 1000 370" style="width:100%;min-width:640px;height:auto;display:block" role="img" aria-label="2010至2026年传统Pattern Match路线与DepthCore Learning路线感知质量对比曲线">
+            <defs>
+              <linearGradient id="clayArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D97757" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#D97757" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Subtle horizontal grid lines -->
+            <g stroke="rgba(20,20,19,0.08)" stroke-width="1">
+              <line x1="64" y1="54" x2="964" y2="54"/>
+              <line x1="64" y1="126" x2="964" y2="126"/>
+              <line x1="64" y1="198" x2="964" y2="198"/>
+              <line x1="64" y1="270" x2="964" y2="270"/>
+            </g>
+
+            <!-- Axes -->
+            <line x1="64" y1="36" x2="64" y2="316" stroke="#141413" stroke-width="1.2"/>
+            <line x1="64" y1="316" x2="964" y2="316" stroke="#141413" stroke-width="1.2"/>
+            <text x="64" y="24" fill="#141413" font-size="12" font-weight="600" font-family="Noto Sans SC, sans-serif">感知质量 ↑</text>
+
+            <!-- Year ticks & labels -->
+            <g fill="#7D7A72" font-size="11.5" font-family="ui-monospace, SF Mono, monospace" text-anchor="middle">
+              <text x="115" y="340">2010</text>
+              <text x="245" y="340">2014</text>
+              <text x="375" y="340">2017</text>
+              <text x="485" y="340" fill="#141413" font-weight="600">2018</text>
+              <text x="615" y="340" fill="#141413" font-weight="600">2020</text>
+              <text x="775" y="340" fill="#D97757" font-weight="700">2025</text>
+              <text x="905" y="340" fill="#D97757" font-weight="700">2026</text>
+            </g>
+
+            <!-- Vertical reference lines for 2.5x and 10.0x gap -->
+            <line x1="775" y1="126" x2="775" y2="232" stroke="#D97757" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <line x1="905" y1="54" x2="905" y2="226" stroke="#D97757" stroke-width="1.4" stroke-dasharray="3 3"/>
+
+            <!-- Learning area fill -->
+            <path d="M 485 244 C 540 232, 575 210, 615 190 C 680 160, 725 144, 775 126 C 830 105, 868 78, 905 54 L 905 226 C 855 228, 815 230, 775 232 C 690 236, 590 240, 485 244 Z" fill="url(#clayArea)"/>
+
+            <!-- Traditional Pattern Match Curve (Warm Grey) -->
+            <path d="M 115 296 C 175 284, 210 272, 245 264 C 300 253, 340 249, 375 246 C 430 243, 460 242, 485 241 C 550 239, 660 236, 775 232 C 830 230, 870 228, 905 226" fill="none" stroke="#8A877F" stroke-width="2.2" stroke-dasharray="6 4"/>
+
+            <!-- DepthCore Learning Curve (Clay #D97757) -->
+            <path d="M 485 244 C 540 232, 575 210, 615 190 C 680 160, 725 144, 775 126 C 830 105, 868 78, 905 54" fill="none" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Traditional Milestone Dots & Labels -->
+            <g fill="#8A877F" font-family="Noto Sans SC, sans-serif">
+              <circle cx="115" cy="296" r="4.5" fill="#FAF9F5" stroke="#8A877F" stroke-width="2"/>
+              <text x="115" y="280" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4A4944">Kinect V1</text>
+              <text x="115" y="311" text-anchor="middle" font-size="10.5" fill="#7D7A72">几何三角测量</text>
+
+              <circle cx="245" cy="264" r="4.5" fill="#FAF9F5" stroke="#8A877F" stroke-width="2"/>
+              <text x="245" y="246" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4A4944">RealSense / 奥比</text>
+              <text x="245" y="284" text-anchor="middle" font-size="10.5" fill="#7D7A72">平台化、模组化</text>
+
+              <circle cx="375" cy="246" r="4.5" fill="#FAF9F5" stroke="#8A877F" stroke-width="2"/>
+              <text x="375" y="228" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4A4944">Face ID</text>
+              <text x="375" y="266" text-anchor="middle" font-size="10.5" fill="#7D7A72">人脸识别</text>
+
+              <circle cx="775" cy="232" r="4.5" fill="#FAF9F5" stroke="#8A877F" stroke-width="2"/>
+              <circle cx="905" cy="226" r="4.5" fill="#FAF9F5" stroke="#8A877F" stroke-width="2"/>
+              <text x="892" y="252" text-anchor="end" font-size="11.5" font-weight="500" fill="#4A4944">传统 Pattern Match 瓶颈</text>
+              <text x="892" y="268" text-anchor="end" font-size="10.5" fill="#7D7A72">RealSense D585 PRO 等现有方案</text>
+            </g>
+
+            <!-- DepthCore Learning Milestone Dots & Labels -->
+            <g font-family="Noto Sans SC, sans-serif">
+              <circle cx="485" cy="244" r="5.5" fill="#D97757" stroke="#FAF9F5" stroke-width="2"/>
+              <text x="485" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#141413">图案可学习</text>
+              <text x="485" y="231" text-anchor="middle" font-size="10.5" fill="#7D7A72">CVPR 2018 Spotlight</text>
+
+              <circle cx="615" cy="190" r="5.5" fill="#D97757" stroke="#FAF9F5" stroke-width="2"/>
+              <text x="615" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#141413">光学系统联合优化</text>
+              <text x="615" y="177" text-anchor="middle" font-size="10.5" fill="#7D7A72">CVPR 2020 · ICCP 最佳海报</text>
+
+              <circle cx="775" cy="126" r="6" fill="#D97757" stroke="#FAF9F5" stroke-width="2"/>
+              <text x="775" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#141413">单帧神经解码</text>
+              <text x="775" y="112" text-anchor="middle" font-size="10.5" fill="#D97757" font-weight="600">SIGGRAPH Asia 2025</text>
+
+              <circle cx="905" cy="54" r="6.5" fill="#D97757" stroke="#141413" stroke-width="2"/>
+              <text x="905" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#D97757">融合 AI-Native</text>
+            </g>
+
+            <!-- 2.5x and 10.0x Gap Callouts -->
+            <g font-family="Noto Sans SC, sans-serif">
+              <rect x="724" y="166" width="102" height="36" rx="4" fill="#FAF9F5" stroke="#D97757" stroke-width="1"/>
+              <text x="775" y="183" text-anchor="middle" font-size="14" font-weight="700" font-family="Noto Serif SC, serif" fill="#D97757">2.5×</text>
+              <text x="775" y="196" text-anchor="middle" font-size="9.5" fill="#4A4944">较现有方案识别能力</text>
+
+              <rect x="854" y="122" width="102" height="36" rx="4" fill="#141413"/>
+              <text x="905" y="139" text-anchor="middle" font-size="14" font-weight="700" font-family="Noto Serif SC, serif" fill="#D97757">10.0×</text>
+              <text x="905" y="152" text-anchor="middle" font-size="9.5" fill="#FAF9F5">较现有方案识别能力</text>
+            </g>
+
+            <!-- Legend -->
+            <g transform="translate(86, 44)" font-family="Noto Sans SC, sans-serif" font-size="11.5">
+              <line x1="0" y1="6" x2="22" y2="6" stroke="#D97757" stroke-width="3" stroke-linecap="round"/>
+              <text x="28" y="10" fill="#141413" font-weight="600">DepthCore Learning 路线</text>
+              <line x1="184" y1="6" x2="206" y2="6" stroke="#8A877F" stroke-width="2" stroke-dasharray="5 3"/>
+              <text x="212" y="10" fill="#7D7A72">传统 Pattern Match 路线</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="fig-block fig-grid-3">
+        <figure class="ed-fig">
+          <div class="ed-frame paper-sheet"><img src="./assets/opt/image74.jpg" loading="lazy" decoding="async" alt="CVPR 2018 Optimal Structured Light a la Carte"></div>
+          <figcaption class="ed-cap"><b>2018 · CVPR Spotlight</b><br>可学习的结构光图案设计：打破手工编码，按物理系统约束自动寻优结构光图案。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame paper-sheet"><img src="./assets/opt/image75.jpg" loading="lazy" decoding="async" alt="CVPR 2020 Optical Stochastic Gradient Descent"></div>
+          <figcaption class="ed-cap"><b>2020–21 · CVPR / ICCP 最佳海报奖</b><br>真实光学系统联合优化（Optical SGD）：将真实相机、镜头与投影仪直接纳入端到端训练闭环。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame paper-sheet" style="border-color:var(--clay)"><img src="./assets/opt/image76.jpg" loading="lazy" decoding="async" alt="SIGGRAPH Asia 2025 Robust Single-shot Structured Light 3D Imaging via Neural Feature Decoding"></div>
+          <figcaption class="ed-cap"><span class="accent">2025 · SIGGRAPH Asia</span><br>单帧神经结构光解码（NSL）：在特征空间融合已知投影约束与单目视觉先验，正式开启学习解码时代。</figcaption>
+        </figure>
+      </div>
+
+      <!-- PPT Slide 36: Original NSL Architecture -->
+      <div class="swiss-panel">
+        <div class="swiss-panel-head">
+          <h3>神经结构光（NSL）两阶段完整架构</h3>
+          <span>PHYSICS-INFORMED MATCHING + MONOCULAR PRIOR REFINEMENT</span>
+        </div>
+        <div class="ed-frame pad">
+          <img src="./assets/opt/image77.png" loading="lazy" decoding="async" alt="DepthCore 神经结构光两阶段架构图">
+        </div>
+        <div class="notes-3">
+          <div>
+            <h4>01 · 神经特征匹配（锁死真实尺度）</h4>
+            <p>联合编码红外图与已知投影图案（Pattern），构建多尺度代价体并由 ConvGRU 迭代更新视差，用物理标尺彻底杜绝纯视觉大模型“尺度幻觉”。</p>
+          </div>
+          <div>
+            <h4>02 · 单目深度先验细化（修复复杂材质）</h4>
+            <p>以初始度量深度为 Prompt，引入预训练视觉基础模型先验，经 DPT Decoder 精修透明塑料、暗色玻璃、薄壁壶把与遮挡边缘。</p>
+          </div>
+          <div>
+            <h4>03 · 双目 0.48 mm / 单目 0.93 mm</h4>
+            <p>RealSense @0.2 m 实测：双目精度达 <b>0.48 mm</b>（0.22 pix）；即便仅用单目加已知投影图案，仍可恢复 <b>0.93 mm</b> 稠密深度。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PPT Slide 39 (Curves) + Slide 45 (Mirror Pixel Error) -->
+      <div class="fig-block fig-grid-2">
+        <figure class="ed-fig">
+          <div class="ed-frame pad"><img src="./assets/opt/image91.png" loading="lazy" decoding="async" alt="Orbbec RMSE 精度对比曲线"></div>
+          <figcaption class="ed-cap"><b>同硬件测距精度曲线（Orbbec · RMSE）</b> — 0.2 m 至 2 m 全程精度提升 <b>10× 至 585×</b>，近场维持亚毫米级。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame pad"><img src="./assets/opt/image92.png" loading="lazy" decoding="async" alt="Orbbec 深度覆盖率对比曲线"></div>
+          <figcaption class="ed-cap"><b>同硬件覆盖率曲线（Orbbec）</b> — 0.2 m 近距抓取区原生覆盖率骤降，NSL 全距离保持近 <b>100%</b> 完整输出。</figcaption>
+        </figure>
+      </div>
+
+      <div class="fig-block fig-grid-2">
+        <figure class="ed-fig">
+          <div class="ed-frame pad"><img src="./assets/opt/image133.png" loading="lazy" decoding="async" alt="高反光镜子斜面原生深度逐像素误差"></div>
+          <figcaption class="ed-cap"><b>高反光镜子斜面 · 相机原生误差图</b> — 大片灰色区域表示算法完全漏测空洞。</figcaption>
+        </figure>
+        <figure class="ed-fig">
+          <div class="ed-frame pad"><img src="./assets/opt/image134.png" loading="lazy" decoding="async" alt="高反光镜子斜面 NSL 逐像素误差"></div>
+          <figcaption class="ed-cap"><span class="accent">高反光镜子斜面 · DepthCore NSL 误差图</span> — 面板与桌面完整覆盖且呈极低误差色。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 04 · 实测基准（Demo 主页交互） ==================== -->
+  <section class="chapter" id="benchmark">
+    <div class="col" id="depth">
+      <span class="sec-num">04 · 像素级实测基准</span>
+      <h2>真实相机评测：在“传感器杀手”场景下的逐像素对决</h2>
+      <p>
+        以下交互式评测直接基于 Intel RealSense D435i、Orbbec Gemini 335L 与鱼眼相机的真实采集数据。点击下方场景切换「矿泉水瓶」「烧水壶」「玻璃杯」等难例，可使用 <b>2× / 4×</b> 同步放大并拖拽画面，在同一色阶下逐像素对比各方案与真值（Ground truth）。
+      </p>
+    </div>
+
+    <figure class="wide demo-fig" id="dcFig">
+      <p class="cap" id="dcCap">加载中…</p>
+      <div class="stage dc" id="dcStage">
+        <div class="six" id="dcGrid"></div>
+        <div class="veil on" id="dcVeil"><div>正在加载深度数据…</div></div>
+      </div>
+      <div class="ctrl sp">
+        <div class="seg" id="dcScene" role="group" aria-label="场景"></div>
+        <div class="ctrl-r">
+          <div class="seg" id="dcMode" role="group" aria-label="投影打光">
+            <button data-m="on" aria-pressed="true">开投影</button>
+            <button data-m="off" aria-pressed="false">关投影</button>
+          </div>
+          <div class="seg" id="dcZoom" role="group" aria-label="缩放">
+            <button data-z="1" aria-pressed="true">1×</button>
+            <button data-z="2" aria-pressed="false">2×</button>
+            <button data-z="4" aria-pressed="false">4×</button>
+          </div>
+        </div>
+      </div>
+      <div class="dclegend">
+        <span>色阶参考</span>
+        <div class="seg" id="dcSource" role="group" aria-label="色阶参考">
+          <button data-src="nsl" aria-pressed="false">NSL</button>
+          <button data-src="gt" aria-pressed="true">Ground truth</button>
+        </div>
+        <span class="depthkey" id="dcKey">近<i></i>远</span>
+      </div>
+    </figure>
+
+    <!-- Two Swiss Benchmark Tables -->
+    <div class="wide">
+      <div class="perf-grid">
+        <div class="perf-block">
+          <h3>平均性能表现（针孔全场景汇总）</h3>
+          <p class="perf-sub">MAE 越低越准 · 覆盖率越高越完整</p>
+          <div class="table-wrap" style="margin-top:0">
+            <table class="swiss-table" style="min-width:340px">
+              <thead><tr><th>方法</th><th class="num">平均 MAE (mm) ↓</th><th class="num">平均覆盖率 (%) ↑</th></tr></thead>
+              <tbody>
+                <tr class="hl"><td>DepthCore NSL</td><td class="num em">4.96</td><td class="num em">96.86</td></tr>
+                <tr><td>LingBot-Depth</td><td class="num">14.28</td><td class="num">96.52</td></tr>
+                <tr><td>Raw Depth（原生）</td><td class="num">18.40</td><td class="num">74.38</td></tr>
+                <tr><td>DA2（单目大模型）</td><td class="num">607.50</td><td class="num">95.49</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="perf-note">平均误差仅为相机原生的 <b>27%</b>（降低 73%）、仅为 LingBot-Depth 的 <b>1/3</b>。</p>
+        </div>
+
+        <div class="perf-block">
+          <h3>逐像素重复性对比（时间标准差 1σ）</h3>
+          <p class="perf-sub">越小越稳 · “—”表示原生无法可靠评价</p>
+          <div class="table-wrap" style="margin-top:0">
+            <table class="swiss-table" style="min-width:340px">
+              <thead><tr><th>标称距离 (m)</th><th class="num">D435 原生 (mm)</th><th class="num">NSL (mm)</th></tr></thead>
+              <tbody>
+                <tr><td>0.20</td><td class="num">—</td><td class="num" style="color:var(--clay);font-weight:700">0.0761</td></tr>
+                <tr><td>0.25</td><td class="num">—</td><td class="num" style="color:var(--clay);font-weight:700">0.1056</td></tr>
+                <tr><td>0.30</td><td class="num">0.5374</td><td class="num" style="color:var(--clay);font-weight:700">0.1511</td></tr>
+                <tr><td>0.40</td><td class="num">0.4852</td><td class="num" style="color:var(--clay);font-weight:700">0.2199</td></tr>
+                <tr><td>0.50</td><td class="num">—</td><td class="num" style="color:var(--clay);font-weight:700">0.3035</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="perf-note">0.30 m 处稳定性达原生的 <b>3.56×</b>；在原生失效的 0.20 m 近场仍稳定在 76 微米。</p>
+        </div>
+      </div>
+
+      <!-- Fisheye Zero-Shot -->
+      <div class="subblock" id="fisheye">
+        <div class="col" style="margin-inline:0;max-width:var(--col)">
+          <h3>零样本跨相机泛化：鱼眼相机深度对比</h3>
+          <p>
+            商业化最大的隐形壁垒在于跨模组泛化成本。DepthCore NSL <b>训练数据中完全不包含鱼眼数据</b>，依然直接零样本泛化至强畸变大视场鱼眼相机——平均 MAE <b>16.59 mm</b>、覆盖率 <b>91.44%</b>（大幅领先 SGBM 58.95 mm / 68.78% 与 DA2 570.20 mm / 92.03%）。
+          </p>
+        </div>
+        <div style="margin-top:20px" id="fisheyeWrap">
+          <iframe class="fisheye-frame" id="fisheyeFrame" title="鱼眼相机深度对比与平均性能" src="./demo-cache/fisheye-demo/index.html?view=native" loading="lazy" scrolling="no"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 05 · 具身智能下游实证 ==================== -->
+  <section class="chapter" id="embodied">
+    <div class="col">
+      <span class="sec-num">05 · 具身智能下游实证</span>
+      <h2>当机器人的“眼睛”换上 DepthCore：从失败到满分</h2>
+      <p>
+        深度质量最终要由机器人的任务成功率来检验。以下三项标准具身评测均由<b>同一个 Depth RSI Agent</b> 驱动，仅切换四种深度输入，直观观察三维感知如何决定机器人的判断与行动。
+      </p>
+    </div>
+
+    <!-- 5.1 Manipulation -->
+    <section class="case" id="manipulation" aria-labelledby="man-h">
+      <div class="col">
+        <h3 id="man-h">精密操作 · RoboDojo Precision（20 分 → 100 分满分）</h3>
+        <p>Agent 完成视觉检测试管、像素测距、世界坐标变换与夹爪执行闭环。仅将传统结构光替换为 <b>DepthCore NSL</b>，任务得分从 <b>20 分（未完成）</b>跃升至 <b>100 分满分</b>。</p>
+      </div>
+      <figure class="wide demo-fig" id="manFig">
+        <div class="man-head"><p class="cap"><b>同一任务，四种深度输入。</b> 点击画面或右侧标签，同步查看 Agent 的测距与夹爪控制轨迹。</p></div>
+        <p class="man-status" id="manStatus" role="status">正在准备操作回放…</p>
+        <div class="stage man-stage">
+          <div class="quad" id="manQuad"></div>
+          <aside class="man-agent" id="manAgent" aria-label="Agent 执行轨迹">
+            <div class="man-agent-top"><h3>Agent 执行轨迹</h3><span class="man-live" id="manAgentState">NSL · 记录回放</span></div>
+            <div class="man-tabs" id="manTabs" role="group" aria-label="选择执行记录"></div>
+            <div class="man-log">
+              <div class="man-log-meta"><span id="manTurn">记录 01</span><span id="manStep"></span><span id="manLogCount" hidden></span></div>
+              <article class="man-current">
+                <section class="man-action"><div class="man-section-label"><i>01</i>当前动作</div><h4 id="manEventTitle"></h4><div class="man-tools" id="manTools" aria-label="本段记录的工具调用"></div></section>
+                <section class="man-input"><div class="man-section-label"><i>02</i>输入参数</div><code id="manInput"></code></section>
+                <section class="man-feedback"><div class="man-section-label"><i>03</i><span id="manFeedbackLabel">执行反馈</span></div><div id="manFeedback"></div></section>
+              </article>
+              <div class="man-event-nav"><button id="manPrevEvent" aria-label="跳到上一条工具记录">← 上一条</button><button class="man-source-open" id="manSourceOpen" aria-controls="manSource" aria-expanded="false">原始记录 ↗</button><button id="manNextEvent" aria-label="跳到下一条工具记录">下一条 →</button></div>
+            </div>
+            <section class="man-source-panel" id="manSource" hidden aria-label="原始调用与返回">
+              <div class="man-source-head"><h4>原始调用与返回</h4><button id="manSourceClose" aria-label="关闭原始记录">×</button></div>
+              <div class="man-source-body"><span>调用摘录</span><pre id="manExcerpt"></pre><span>工具返回</span><pre id="manReceipt"></pre><p id="manSourceNote"></p></div>
+            </section>
+          </aside>
+        </div>
+        <div class="ctrl man-ctrl">
+          <button class="play" id="manPlay" aria-label="播放操作回放" disabled>▶</button>
+          <button id="manRestart" aria-label="重置操作回放" title="重新开始">↺</button>
+          <input class="man-scrub" id="manScrub" type="range" min="0" max="20.04" step="0.04" value="0" aria-label="操作回放进度">
+          <select class="man-speed" id="manSpeed" aria-label="操作播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+          <span class="time" id="manTime">00:00 / 00:20</span>
+        </div>
+        <div class="man-depth-legend"><span class="depthkey">0.15 m 近<i></i>远 1.20 m</span></div>
+        <ul class="results man-results" id="manResults"></ul>
+      </figure>
+    </section>
+
+    <!-- 5.2 Navigation -->
+    <section class="case" id="navigation" aria-labelledby="nav-h">
+      <div class="col">
+        <h3 id="nav-h">自主导航 · OmniNavBench（误差 6.42 m → 1.56 m 精准停靠）</h3>
+        <p>复杂室内自然语言导航寻找银色椅子并停靠：传统结构光中途迷失停在过道（误差 <b>6.42 m</b>），换用 <b>DepthCore NSL</b> 后精准停靠椅旁（误差 <b>1.56 m</b>，贴合真值 1.50 m）。</p>
+      </div>
+      <figure class="wide demo-fig" id="navFig">
+        <p class="cap" id="navCap"><b>点击播放</b> 查看四路同步导航与实时俯视轨迹</p>
+        <div class="stage">
+          <div class="quad" id="quad"></div>
+          <div class="map"><canvas id="tv" width="666" height="960"></canvas><div class="key" id="navKey"></div></div>
+        </div>
+        <div class="ctrl">
+          <button class="play" id="play" aria-label="播放"><svg id="playIcon" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg></button>
+          <div class="track" id="track" tabindex="0" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="81">
+            <div class="segs" id="segs"></div>
+            <div class="labels" id="labels"></div>
+          </div>
+          <span class="time" id="time">00:00 / 01:21</span>
+        </div>
+        <ul class="results" id="navResults"></ul>
+      </figure>
+    </section>
+
+    <!-- 5.3 Spatial Reasoning -->
+    <section class="case" id="spatial" aria-labelledby="sp-h">
+      <div class="col">
+        <h3 id="sp-h">空间推理 · GRScenes-SI（距离与方位 100% 精准判别）</h3>
+        <p>回答三维相对距离与自中心相对方向问题：传统结构光与纯单目模型均误判，<b>DepthCore NSL</b> 重建出清晰点云结构，与真值答案完全一致。</p>
+      </div>
+      <figure class="wide demo-fig" id="spFig">
+        <p class="cap" id="spCap"></p>
+        <div class="stage">
+          <div class="quad" id="spQuad"></div>
+          <div class="map"><svg id="spMap" preserveAspectRatio="xMidYMid slice" aria-label="场景俯视图"></svg>
+            <div class="key" id="spKey"></div>
+          </div>
+        </div>
+        <div class="ctrl sp">
+          <div class="seg" id="taskSeg" role="group" aria-label="题目"></div>
+          <div class="seg" id="viewSeg" role="group" aria-label="显示内容">
+            <button data-v="cloud" aria-pressed="true">点云</button>
+            <button data-v="rgb" aria-pressed="false">原图</button>
+          </div>
+        </div>
+        <ul class="results" id="spResults"></ul>
+      </figure>
+    </section>
+
+    <!-- 5.4 SLAM + EGO Data Collection (Cleanly Separated, Aligned Ratios) -->
+    <section class="case" id="infrastructure">
+      <div class="col">
+        <h3>长时序 RGB-D SLAM：数万帧跨房间全局建图</h3>
+        <p>高精度、低漂移的稠密深度支撑长序列局部重建与历史观测复用，在数万帧跨房间重访中保持全局地图一致性。</p>
+      </div>
+      <div class="wide">
+        <figure class="ed-fig fig-block" style="max-width:860px;margin-inline:auto">
+          <div class="ed-frame r-16-9"><video src="./assets/ppt/media19.mp4" poster="./assets/opt/image138.jpg" autoplay loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>
+          <figcaption class="ed-cap"><b>27,002 帧 · 跨房间相连教室</b> — 长时观测与重访，全局重建连贯一致。</figcaption>
+        </figure>
+
+        <div class="fig-block fig-grid-2" style="margin-top:24px">
+          <figure class="ed-fig">
+            <div class="ed-frame r-16-9"><img src="./assets/opt/image139.jpg" loading="lazy" decoding="async" alt="ReCall-SLAM 30079 帧阶梯教室建图"></div>
+            <figcaption class="ed-cap"><span class="accent">ReCall-SLAM · 30,079 帧</span> — 阶梯教室超长序列精准闭环与轨迹对齐。</figcaption>
+          </figure>
+          <figure class="ed-fig">
+            <div class="ed-frame r-16-9"><img src="./assets/opt/image140.jpg" loading="lazy" decoding="async" alt="VGGT-SLAM 2.0-D 对比"></div>
+            <figcaption class="ed-cap"><b>VGGT-SLAM 2.0-D 对比</b> — 相同 30,079 帧长序列下的重建一致性对照。</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="col subblock">
+        <h3>第一视角数据采集：近距毫米级手物交互</h3>
+        <p>适配针孔与鱼眼第一视角采集，在拆包装、镜面干扰与手指近距离遮挡下清晰分离指尖与物体边界，为具身大模型提供高纯度三维真机数据。</p>
+      </div>
+      <div class="wide">
+        <div class="fig-block fig-grid-2" style="align-items:center">
+          <figure class="ed-fig">
+            <div class="ed-frame dark"><img src="./assets/opt/image147.jpg" loading="lazy" decoding="async" alt="第一视角拆包装观测、原生深度与 NSL 深度对照"></div>
+            <figcaption class="ed-cap"><b>拆包装近场实测</b> — 相机原生深度（右上）大面积漏测，DepthCore NSL（下）完整还原手与物体的毫米级空间关系。</figcaption>
+          </figure>
+          <div>
+            <h4 style="font-family:var(--serif);font-size:18px;font-weight:600;margin:0 0 8px;color:var(--ink)">近距手物交互：不同方法对比</h4>
+            <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 16px;line-height:1.75">
+              近距离手物交互存在显著遮挡、大视场畸变与光滑反光表面，对三维感知提出了极高挑战。<b>DepthCore NSL 平均误差仅 5.05 mm</b>，显著领先现有方法：
+            </p>
+            <table class="swiss-table" style="min-width:280px">
+              <thead><tr><th>方法</th><th>近距手物交互表现</th></tr></thead>
+              <tbody>
+                <tr class="hl"><td>DepthCore NSL</td><td>边界清晰连续，平均误差 5.05 mm，完整还原手指与物体空间关系</td></tr>
+                <tr><td>相机原生深度</td><td>近场大面积漏测空洞，手部与桌面/包装交界严重缺失</td></tr>
+                <tr><td>传统双目（SGBM）</td><td>鱼眼畸变与弱纹理区匹配失效，误差高达数厘米级</td></tr>
+                <tr><td>单目大模型（DA2）</td><td>缺乏真实物理尺度锚点，存在明显尺度漂移，难以用于真机示教</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ==================== 06 · 总结 ==================== -->
+  <section class="chapter" id="moat">
+    <div class="col">
+      <span class="sec-num">06 · 总结</span>
+      <h2>重新定义 Physical AI 的三维感知标准</h2>
+      <p>
+        为每一颗像素赋予毫米级三维坐标，DepthCore 以 AI-Native 神经结构光全面赋能机器人建图、数据采集、精密操作、自主导航与空间推理。
+      </p>
+    </div>
+
+    <div class="wide">
+      <div class="ink-band">
+        <h3>DepthCore NSL · 五大 Physical AI 任务实测总览</h3>
+        <p class="sub">全面提升建图一致性、示教精度、操作成功率、导航精度与空间理解能力</p>
+
+        <div class="score-5">
+          <div class="score-cell">
+            <span class="score-k">01 · SLAM</span>
+            <span class="score-v">27,002 帧</span>
+            <span class="score-d">跨房间相连教室与 3 万帧阶梯教室全局一致建图</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-k">02 · 数据采集</span>
+            <span class="score-v">5.05 mm</span>
+            <span class="score-d">第一视角近距手物交互精准记录，≤25 mm 达 98.86%</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-k">03 · 精密操作</span>
+            <span class="score-v">20 → 100 分</span>
+            <span class="score-d">RoboDojo 试管操作从传统方案未完成跃升满分</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-k">04 · 自主导航</span>
+            <span class="score-v">6.42 → 1.56 m</span>
+            <span class="score-d">OmniNavBench 复杂室内搜索目标座椅精准停靠</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-k">05 · 空间智能</span>
+            <span class="score-v">100% 准确</span>
+            <span class="score-d">GRScenes-SI 相对距离与自中心方位判别追平真值</span>
+          </div>
+        </div>
+
+        <div class="thesis-3">
+          <div>
+            <h4>光学与算法全栈联合优化</h4>
+            <p>打通主动投影物理光学与神经网络端到端解码，兼顾主流双目/鱼眼模组适配与下一代 AI-Native 深度传感系统演进。</p>
+          </div>
+          <div>
+            <h4>8 年先发的 AI-Native 积累</h4>
+            <p>从 CVPR 2018 到 SIGGRAPH Asia 2025 持续领跑物理光学 × 神经网络联合建模；零样本跨针孔与鱼眼泛化构筑极高技术壁垒。</p>
+          </div>
+          <div>
+            <h4>传感 → 数据 → 具身飞轮</h4>
+            <p>更准的三维感知直接决定 EGO / UMI 数据纯度与机器人操作成功率，成为 Physical AI 规模化落地的底层入口。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wide site-footer">
+    <span>北京深度核芯科技有限公司 · DepthCore</span>
+    <span>Physical AI 三维感知技术与实测展示</span>
+  </footer>
+</main>
+
+<video id="atlas" muted playsinline preload="none" aria-hidden="true"></video>
+
+<!-- ==================== Fast Asset Resolver (Local Cache First -> Remote Fallback) ==================== -->
+<script>
+window.DC_LOCAL = './demo-cache/';
+window.DC_REMOTE = 'https://depthcore-intelligence.github.io/demo/';
+window.dcFetch = async function(rel) {
+  try {
+    const r = await fetch(window.DC_LOCAL + rel);
+    if (r.ok) return r;
+  } catch (e) {}
+  const r2 = await fetch(window.DC_REMOTE + rel);
+  if (!r2.ok) throw new Error('载入失败 (' + r2.status + ')');
+  return r2;
+};
+window.dcLoadImg = function(rel) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => {
+      const img2 = new Image();
+      img2.crossOrigin = 'anonymous';
+      img2.onload = () => resolve(img2);
+      img2.onerror = () => reject(new Error('图片载入失败'));
+      img2.src = window.DC_REMOTE + rel;
+    };
+    img.src = window.DC_LOCAL + rel;
+  });
+};
+(() => {
+  const frame = document.getElementById('fisheyeFrame');
+  if (!frame) return;
+  let observer;
+  const connect = () => {
+    observer?.disconnect();
+    try {
+      const doc = frame.contentDocument;
+      if (!doc?.body) return;
+      const resize = () => {
+        const h = Math.ceil(doc.body.getBoundingClientRect().height);
+        if (h > 0 && Math.abs(frame.getBoundingClientRect().height - h) > 1) frame.style.height = h + 'px';
+      };
+      observer = new ResizeObserver(resize);
+      observer.observe(doc.body);
+      doc.fonts?.ready.then(resize);
+      resize();
+    } catch (e) {}
+  };
+  frame.addEventListener('load', connect);
+  if (frame.contentDocument?.readyState === 'complete') connect();
+})();
+</script>
+
+<!-- ==================== 1. Manipulation Interactive Engine ==================== -->
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('manipulation');
+  if (!root) return;
+  const $ = s => root.querySelector(s);
+  const relBase = 'media/manipulation/';
+  const colors = {nsl:'var(--nsl)',tradsl_d435:'var(--tradsl)',tradsl:'var(--tradsl)',dav2_metric:'var(--da2)',da2:'var(--da2)',gt:'var(--gt)'};
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const time = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  let methods = [], fps = 25, duration = 0, active = 0, current = 0, playing = false, speed = 1;
+  let lastEvent = '', forced = null, lastFrame = -1;
+  let atlas = null, frameRequest = null, initialized = false;
+  const playButton = $('#manPlay'), scrub = $('#manScrub'), status = $('#manStatus');
+
+  function pause() {
+    if(atlas)current=atlas.ended?duration:Math.min(duration,atlas.currentTime);
+    playing = false; status.textContent = ''; atlas?.pause(); cancelFrame();
+    playButton.textContent = '▶'; playButton.setAttribute('aria-label','播放操作回放');
+    drawFrame();render();
+  }
+  async function play() {
+    if (!atlas || !methods.length) return;
+    if (current >= duration - .025) seek(0);
+    playing = true; forced = null;
+    playButton.textContent = 'Ⅱ'; playButton.setAttribute('aria-label','暂停操作回放');
+    atlas.playbackRate = speed;
+    try{await atlas.play();if(playing)scheduleFrame();}
+    catch(error){pause();status.textContent='回放尚未就绪，请稍后重试。';}
+  }
+  function seek(next, eventIndex = null) {
+    current = Math.max(0,Math.min(duration,next)); forced = eventIndex;
+    if(atlas&&Number.isFinite(atlas.duration)){
+      atlas.currentTime=Math.min(current,Math.max(0,atlas.duration-1/fps));
+      if(playing&&atlas.paused)atlas.play().then(scheduleFrame).catch(()=>pause());
+    }
+    render(true);
+  }
+  function eventIndex() {
+    const events = methods[active]?.events || [];
+    if (forced !== null) return forced;
+    const frame = Math.floor(current*fps+.01);
+    let found = 0;
+    for (let i=0;i<events.length;i++) if (events[i].frame<=frame) found=i;
+    return found;
+  }
+  function select(index) {
+    active = index; forced = null; lastEvent = '';
+    methods.forEach((m,i) => {
+      m.tile.classList.toggle('selected',i===index);
+      m.tab.setAttribute('aria-pressed',String(i===index));
+      m.select.setAttribute('aria-pressed',String(i===index));
+    });
+    $('#manAgent').style.setProperty('--active',colors[methods[active].key]||'var(--nsl)');
+    render(true);
+  }
+  function describe(event) {
+    const code=event.code || '', receipt=event.receipt || '';
+    const first=code.match(/robot\.(goto|grip|gripper|measure|find|look|to_world|to_pixel|camera|state|task|home|wait)\(([^\n]*)/);
+    const args=first?.[2] || '';
+    const arm=(args.match(/['"](left|right)['"]/)||[])[1];
+    const side=arm==='left'?'左臂':arm==='right'?'右臂':'';
+    const names={goto:`${side||'机械臂'}位姿移动`,grip:`${side ? side.replace('臂','夹爪') : '夹爪'}控制`,gripper:`${side ? side.replace('臂','夹爪') : '夹爪'}控制`,measure:'深度测量',find:'目标检测',look:'获取画面',to_world:'空间坐标换算',to_pixel:'像素坐标换算',camera:'读取相机参数',state:'读取机器人状态',task:'读取任务',home:'机械臂归位调用',wait:'等待调用'};
+    const title=names[first?.[1] || event.calls?.[0]] || event.summary || event.title;
+    const lines=receipt.split('\n').filter(Boolean);
+    const line=lines.find(x=>/BLOCKED|NOT reachable|short of target/.test(x)) || lines.find(x=>/^Move /.test(x)) || lines[0] || '';
+    let m, st='', coords=null, facts=[];
+    if ((m=line.match(/^Move (left|right)( \(dry run\))?: (.*)/))) {
+      const body=m[3], dry=!!m[2], sideName=m[1]==='left'?'左臂':'右臂';
+      const state=/NOT reachable/.test(body)?'不可达':/BLOCKED/.test(body)?'移动受阻':/short of target/.test(body)?'未到达目标':dry?'可达':'位置已返回';
+      st=`${sideName} · ${dry?'试运行 · ':''}${state}`;
+      const point=body.match(/(target|at) \(([^)]+)\)/);
+      if(point) coords={label:point[1]==='target'?'目标坐标':'返回位置',values:point[2].split(',').map(x=>x.trim())};
+      const diff=body.match(/(\d+) mm \/ (\d+)° from/), tolerance=body.match(/±(\d+) mm (\d+)°/);
+      if(diff) facts.push(`距目标 ${diff[1]} mm / ${diff[2]}°`);
+      else if(tolerance) facts.push(`返回偏差 ±${tolerance[1]} mm / ${tolerance[2]}°`);
+    } else if ((m=line.match(/^Grip (left|right): (.*)/))) {
+      const sideName=m[1]==='left'?'左夹爪':'右夹爪';
+      const value=m[2].match(/^open ([\d.]+)/), width=m[2].match(/~([\d.]+) cm/);
+      if (/closed on something/.test(m[2])) st=`${sideName} · 返回记录为夹持中`;
+      else if(value) st=`${sideName} · 开度 ${value[1]}`;
+      else st=line;
+      if(width) facts.push(`间隙或夹持宽度约 ${width[1]} cm`);
+    } else if ((m=line.match(/^Mask#(\d+) (\S+) '([^']+)' score ([\d.]+)  centroid \(([^)]+)\)/))) {
+      st=`检测 ${m[3]} · ${m[2]}`; facts.push(`得分 ${m[4]} · 像素中心 (${m[5]})`);
+    } else if (line && !/^step /.test(line)) st=line;
+    const budget=line.match(/\[(\d+) steps left\]/) || line.match(/\((\d+) left\)/);
+    if(budget) facts.push(`本条返回时剩余预算 ${budget[1]} 步`);
+    if(!st && !facts.length) st='本段未保存工具返回摘录';
+    return {title,status:st,coords,facts};
+  }
+  function firstCall(excerpt) {
+    const start=excerpt.search(/robot\.\w+\(/);
+    if(start<0)return excerpt.split('\n').find(Boolean)||'无调用摘录';
+    let depth=0,quote='',escaped=false;
+    for(let i=start;i<excerpt.length;i++){
+      const char=excerpt[i];
+      if(quote){if(escaped)escaped=false;else if(char==='\\')escaped=true;else if(char===quote)quote='';continue;}
+      if(char==='"'||char==="'")quote=char;
+      else if(char==='(')depth++;
+      else if(char===')'&&--depth===0)return excerpt.slice(start,i+1);
+    }
+    return excerpt.slice(start);
+  }
+  function formatCall(code) {
+    const match=code.match(/^(robot\.\w+)\(([\s\S]*)\)$/);
+    if(!match) return code;
+    const parts=[];let start=0,depth=0,quote='',escaped=false;
+    for(let i=0;i<match[2].length;i++){
+      const char=match[2][i];
+      if(quote){if(escaped)escaped=false;else if(char==='\\')escaped=true;else if(char===quote)quote='';continue;}
+      if(char==='"'||char==="'")quote=char;
+      else if('([{'.includes(char))depth++;
+      else if(')]}'.includes(char))depth--;
+      else if(char===','&&depth===0){parts.push(match[2].slice(start,i).trim());start=i+1;}
+    }
+    if(depth!==0||quote) return code;
+    parts.push(match[2].slice(start).trim());
+    if(parts.length<2)return code;
+    const rest=parts.slice(1),positional=rest.filter(p=>!/^\w+\s*=/.test(p)),named=rest.filter(p=>/^\w+\s*=/.test(p));
+    return `${match[1]}(${parts[0]},\n  ${[positional.join(', '),named.join(', ')].filter(Boolean).join(',\n  ')})`;
+  }
+  function factFields(facts) {
+    const names={'返回偏差':'位姿偏差','距目标':'距目标','本条返回时剩余预算':'返回时剩余预算','间隙或夹持宽度约':'夹爪间隙（约）','得分':'检测得分','执行跨度':'执行跨度','记录调用':'记录调用','最终得分':'最终得分','累计动作':'累计动作'};
+    return facts.map(f=>{
+      const prefix=Object.keys(names).find(k=>f.startsWith(k));
+      return {label:prefix?names[prefix]:'记录数据',value:prefix?f.slice(prefix.length).trim():f};
+    });
+  }
+  function renderEvent() {
+    const m = methods[active], events = m.events || [], idx = eventIndex();
+    const ended=current>=m.duration-.04;
+    const key = `${active}/${idx}/${ended}`;
+    if (lastEvent===key) return;
+    lastEvent = key;
+    const event = events[idx] || {title:'执行记录待补充',frame:0,action:0,calls:[]};
+    $('#manTurn').textContent = `记录 ${String(event.turn||idx+1).padStart(2,'0')} / ${events.length}`;
+    $('#manLogCount').textContent = `${idx+1} / ${events.length} 条记录`;
+    const view = describe(event);
+    if(ended){
+      view.status=m.success?'任务完成':'任务结束，未达到完成条件';
+      view.coords=null;
+      view.facts=[`最终得分 ${m.score} / 100`,`累计动作 ${m.actions} 步`];
+    }else if(!view.coords&&view.facts.length<2){
+      view.facts.push(`执行跨度 ${(event.stepEnd??event.action??0)-(event.action??event.frame??0)} 步`);
+      if(view.facts.length<2)view.facts.push(`记录调用 ${(event.calls||[]).length} 次`);
+    }
+    $('#manEventTitle').textContent = view.title;
+    $('#manStep').textContent = `动作 ${event.action ?? event.frame} → ${event.stepEnd ?? event.action ?? event.frame} / ${m.actions}`;
+    const excerpt = event.code || event.excerpt || event.output || '';
+    $('#manExcerpt').textContent = excerpt || '无调用摘录';
+    const call=firstCall(excerpt);
+    $('#manInput').textContent = formatCall(call);
+    $('#manInput').title=call;
+    const groups=[];
+    for(const call of event.calls||[]){const last=groups.at(-1);if(last?.name===call)last.count++;else groups.push({name:call,count:1});}
+    $('#manTools').innerHTML=groups.slice(0,4).map(g=>`<code>${safe(g.name)}${g.count>1?' ×'+g.count:''}</code>`).join('<span>›</span>')+(groups.length>4?`<small>+${groups.length-4}</small>`:'');
+    $('#manTools').title=(event.calls||[]).join(' → ');
+    $('#manReceipt').textContent = event.receipt || '无返回摘录';
+    $('#manFeedback').innerHTML = `${view.status?`<p class="man-feedback-status">${safe(view.status)}</p>`:''}${view.coords?`<div class="man-coords"><span>${safe(view.coords.label)} <small>/ m</small></span><div>${view.coords.values.map((v,i)=>`<span><small>${'XYZ'[i]}</small><b>${safe(v)}</b></span>`).join('')}</div></div>`:''}<dl class="man-feedback-fields">${factFields(view.facts).map(f=>`<div><dt>${safe(f.label)}</dt><dd>${safe(f.value)}</dd></div>`).join('')}</dl>`;
+    $('#manFeedbackLabel').textContent = ended?'最终评估':m.traceOrigin === 'source-run' ? '源执行反馈' : '执行反馈';
+    $('#manSourceNote').textContent = m.traceNote || '动作名称为编辑摘要；调用与返回来自原始记录。';
+    $('#manPrevEvent').disabled = idx===0;
+    $('#manNextEvent').disabled = idx>=events.length-1;
+    $('#manAgentState').textContent = `${m.name} · ${current >= m.duration-.04?'已结束':'记录回放'}`;
+  }
+  function render(force=false) {
+    if (!methods.length) return;
+    const frame = Math.floor(current*fps);
+    scrub.value = current;
+    scrub.setAttribute('aria-valuetext',`${time(current)}，动作 ${frame}`);
+    $('#manTime').textContent=`${time(current)} / ${time(duration)}`;
+    if (force || frame!==lastFrame) {
+      methods.forEach(m=>{
+        const ended = current>=m.duration-.04;
+        m.outcome.classList.toggle('ended',ended);
+        m.end.classList.toggle('on',ended);
+        m.outcomeText.textContent=ended?(m.success?'成功':'未完成'):`${Math.min(m.actions,frame)} / ${m.actions}`;
+      });
+      const m=methods[active];
+      $('#manAgentState').textContent=`${m.name} · ${current>=m.duration-.04?'已结束':'记录回放'}`;
+      lastFrame=frame;
+    }
+    renderEvent();
+  }
+  function drawFrame() {
+    if(!atlas||atlas.readyState<2)return;
+    methods.forEach(m=>{
+      const r=m.crops.rgb,d=m.crops.depth;
+      m.rgbContext.drawImage(atlas,...r,0,0,640,480);
+      m.depthContext.drawImage(atlas,...d,0,0,256,192);
+    });
+  }
+  function cancelFrame(){
+    if(frameRequest===null||!atlas)return;
+    if(atlas.cancelVideoFrameCallback)atlas.cancelVideoFrameCallback(frameRequest);
+    else cancelAnimationFrame(frameRequest);
+    frameRequest=null;
+  }
+  function scheduleFrame(){
+    if(!playing||frameRequest!==null)return;
+    frameRequest=atlas.requestVideoFrameCallback?atlas.requestVideoFrameCallback(onVideoFrame):requestAnimationFrame(now=>onVideoFrame(now,{mediaTime:atlas.currentTime}));
+  }
+  function onVideoFrame(now,metadata){
+    frameRequest=null;
+    if(!playing)return;
+    current=Math.min(duration,metadata.mediaTime);
+    drawFrame();render();scheduleFrame();
+  }
+  async function init() {
+    try {
+      const response = await window.dcFetch(relBase + 'data.json');
+      const data = await response.json();
+      fps=data.fps||25;
+      methods=data.methods;
+      duration=Math.max(...methods.map(m=>m.duration));
+      scrub.max=duration;
+      const posterBase = window.DC_LOCAL + relBase;
+      $('#manQuad').innerHTML=methods.map((m,i)=>{
+        const name=['NSL','TradSL','DA2','GT'][i]; m.name=name;
+        const color=colors[m.key]||colors[['nsl','tradsl','da2','gt'][i]];
+        return `<article class="tile man-tile" style="--c:${color};--status:${m.success?'#8fd3a8':'#f29c8a'}">
+          <canvas class="man-rgb" width="640" height="480" style="background-image:url('${posterBase+safe(m.poster)}'),url('${window.DC_REMOTE+relBase+safe(m.poster)}')" role="img" aria-label="${name} 操作回放"></canvas>
+          <button class="man-select" aria-label="查看 ${name} 的 Agent 执行轨迹" aria-pressed="${i===0}"><span class="tag">${name}<small>${i===2?'Metric depth':i===3?'Ground truth':'Depth input'}</small></span></button>
+          <div class="man-inset"><canvas class="man-depth" width="256" height="192" style="background-image:url('${posterBase+safe(m.depthPoster)}'),url('${window.DC_REMOTE+relBase+safe(m.depthPoster)}')" role="img" aria-label="${name} Spectral_r 深度回放"></canvas><span class="man-inset-label">DEPTH</span></div>
+          <span class="man-outcome"><i></i><span class="man-outcome-text">0 / ${m.actions}</span></span><div class="man-ended"><strong>${m.success?'任务成功':'任务未完成'}</strong><small>score ${m.score} / 100</small></div>
+        </article>`;
+      }).join('');
+      $('#manTabs').innerHTML=methods.map((m,i)=>`<button style="--c:${colors[m.key]||colors[['nsl','tradsl','da2','gt'][i]]}" aria-pressed="${i===0}">${m.name}</button>`).join('');
+      $('#manResults').innerHTML=methods.map((m,i)=>`<li style="--c:${colors[m.key]||colors[['nsl','tradsl','da2','gt'][i]]}"><b>${m.name}</b>${m.success?'成功':'未完成'}<span class="man-score">${m.score} / 100</span><span class="${m.success?'ok':'no'}">${m.success?'✓':'✗'}</span></li>`).join('');
+      methods.forEach((m,i)=>{
+        m.tile=$('#manQuad').children[i];m.tab=$('#manTabs').children[i];m.select=m.tile.querySelector('.man-select');m.outcome=m.tile.querySelector('.man-outcome');m.end=m.tile.querySelector('.man-ended');
+        m.outcomeText=m.tile.querySelector('.man-outcome-text');
+        m.crops=data.playback.crops[m.key];
+        m.rgbContext=m.tile.querySelector('.man-rgb').getContext('2d',{alpha:false});
+        m.depthContext=m.tile.querySelector('.man-depth').getContext('2d',{alpha:false});
+        m.tab.onclick=m.select.onclick=()=>select(i);
+      });
+      select(0);
+      atlas=document.createElement('video');
+      atlas.id='manAtlas';atlas.className='man-atlas';atlas.muted=true;atlas.playsInline=true;atlas.crossOrigin='anonymous';atlas.preload='auto';atlas.setAttribute('aria-hidden','true');root.append(atlas);
+      atlas.addEventListener('seeked',()=>{drawFrame();render();});
+      atlas.addEventListener('ended',()=>{current=duration;pause();});
+      const vidRel = relBase + data.playback.video;
+      try {
+        const localResp = await fetch(window.DC_LOCAL + vidRel);
+        if (localResp.ok) {
+          const blob = await localResp.blob();
+          atlas.src = URL.createObjectURL(blob);
+        } else { atlas.src = window.DC_REMOTE + vidRel; }
+      } catch(e) { atlas.src = window.DC_REMOTE + vidRel; }
+      await new Promise((resolve,reject)=>{
+        atlas.addEventListener('loadeddata',resolve,{once:true});
+        atlas.addEventListener('error',reject,{once:true});
+        atlas.load();
+      });
+      drawFrame();
+      playButton.disabled=false;
+      status.textContent='';
+      status.classList.remove('loading');
+    } catch(error) {status.classList.remove('loading'); status.textContent='操作视频加载超时，请刷新重试。';}
+  }
+  playButton.onclick=()=>playing?pause():play();
+  scrub.addEventListener('input',()=>seek(Number(scrub.value)));
+  $('#manSpeed').addEventListener('change',e=>{speed=Number(e.target.value);if(atlas)atlas.playbackRate=speed;});
+  for(const [id,delta] of [['manPrevEvent',-1],['manNextEvent',1]]) $("#"+id).onclick=()=>{
+    if(!methods[active]?.events?.length)return;
+    pause(); const idx=Math.max(0,Math.min(methods[active].events.length-1,eventIndex()+delta));
+    seek(methods[active].events[idx].frame/fps,idx);
+  };
+  $('#manRestart').onclick=()=>{pause();seek(0);};
+  function showSource(open) {
+    $('#manSource').hidden=!open;
+    $('#manSourceOpen').setAttribute('aria-expanded',String(open));
+    [...$('#manAgent').children].filter(el=>el!==$('#manSource')).forEach(el=>{el.inert=open;});
+    (open?$('#manSourceClose'):$('#manSourceOpen')).focus({preventScroll:true});
+  }
+  $('#manSourceOpen').onclick=()=>showSource(true);
+  $('#manSourceClose').onclick=()=>showSource(false);
+  function start(){
+    if (initialized) return;
+    initialized = true;
+    status.textContent = '正在加载操作回放';
+    status.classList.add('loading');
+    init();
+  }
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    observer.disconnect(); start();
+  }, {rootMargin:'0px 0px 800px 0px'}).observe(root);
+})();
+</script>
+
+<!-- ==================== 2. Navigation & Spatial Reasoning Engine ==================== -->
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const DUR = 81;
+const COLOR = {NSL:'var(--nsl)', TradSL:'var(--tradsl)', DA2:'var(--da2)', GT:'var(--gt)'};
+const fmt = t => { t = Math.max(0,t); return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0'); };
+const mark = ok => `<span class="mark ${ok?'ok':'no'}">${ok?'✓':'✗'}</span>`;
+
+const M = [
+  {id:'NSL', key:'nsl', ne:1.56, ok:true}, {id:'TradSL', key:'tradsl', ne:6.42, ok:false},
+  {id:'DA2', key:'da2', ne:2.26, ok:false}, {id:'GT', key:'gt', ne:1.50, ok:true},
+];
+const PHASES = [
+  [0,'准备出发','出发'],[3,'右转 90°','右转'],[8,'直行 5.7 米','直行'],[18,'掉头 180°','掉头'],
+  [26,'返回 4 米','返回'],[35,'再次右转 90°','右转'],[40,'直行 2.6 米后停下','直行'],
+  [50,'寻找并靠近银色椅子','找椅子'],[72,'测距确认并停车','停车'],[77,'结果','结果'],
+].map(([t,name,short],i,a) => ({t,name,short,end: i<a.length-1 ? a[i+1][0] : DUR}));
+const NOT_ENTERED = {TradSL:[7,8]};
+
+$('#quad').innerHTML = M.map(m => `
+  <div class="tile" id="t-${m.key}" style="--c:${COLOR[m.id]}">
+    <canvas class="rgb" width="640" height="480" style="background-image:url(${window.DC_LOCAL}media/${m.key}-poster.jpg),url(${window.DC_REMOTE}media/${m.key}-poster.jpg)"></canvas>
+    <canvas class="dep" width="256" height="192"></canvas>
+    <span class="tag">${m.id}</span>
+    <div class="veil"><div></div></div>
+  </div>`).join('');
+M.forEach(m => { const el = $('#t-'+m.key); m.r = el.querySelector('.rgb').getContext('2d'); m.d = el.querySelector('.dep').getContext('2d'); m.veil = el.querySelector('.veil'); });
+const tv = $('#tv').getContext('2d');
+$('#navKey').innerHTML = M.map(m => `<span style="--c:${COLOR[m.id]}"><i></i>${m.id}</span>`).join('')
+  + `<hr><span><svg viewBox="0 0 16 12"><circle cx="8" cy="6" r="4" fill="#fff" stroke="#141413" stroke-width="1.5"/></svg>共同起点</span>`
+  + `<span><svg viewBox="0 0 16 12"><path d="M8 1 13 6 8 11 3 6z" fill="#F2C94C" stroke="#141413"/></svg>银色椅子（目标）</span>`;
+$('#segs').innerHTML = PHASES.map(p => `<div style="flex:${p.end-p.t}"><i></i></div>`).join('');
+$('#labels').innerHTML = PHASES.map(p => `<span style="flex:${p.end-p.t}">${p.short}</span>`).join('');
+const segEls = [...$('#segs').children], labEls = [...$('#labels').children];
+$('#navResults').innerHTML = M.map(m => `<li style="--c:${COLOR[m.id]}"><b>${m.id}</b>${m.ok?'到达':'未到达'} · 误差 ${m.ne.toFixed(2)} m<span class="${m.ok?'ok':'no'}">${m.ok?'✓':'✗'}</span></li>`).join('');
+
+const atlas = $('#atlas');
+const DEPTH_X = {nsl:0, tradsl:512, da2:768, gt:1024};
+let ready = false, playing = false, cur = 0, scrubbing = false, lastPi = -1, navStarted = false, wantPlay = false;
+function draw(){
+  if (atlas.readyState < 2) return;
+  M.forEach((m,i) => {
+    m.r.drawImage(atlas, (i%2)*640, Math.floor(i/2)*480, 640, 480, 0, 0, 640, 480);
+    m.d.drawImage(atlas, DEPTH_X[m.key], 960, 256, 192, 0, 0, 256, 192);
+  });
+  tv.drawImage(atlas, 1280, 0, 666, 960, 0, 0, 666, 960);
+}
+const phaseAt = t => { for (let i=PHASES.length-1;i>=0;i--) if (t >= PHASES[i].t) return i; return 0; };
+function render(t){
+  const pi = phaseAt(Math.min(t, DUR-0.001));
+  $('#time').textContent = fmt(t)+' / '+fmt(DUR);
+  $('#track').setAttribute('aria-valuenow', t.toFixed(1));
+  segEls.forEach((s,i) => { const p = PHASES[i]; s.firstChild.style.width = Math.max(0,Math.min(1,(t-p.t)/(p.end-p.t)))*100+'%'; });
+  if (pi === lastPi || !ready) return;
+  lastPi = pi;
+  segEls.forEach((s,i) => s.classList.toggle('cur', i===pi));
+  labEls.forEach((s,i) => s.classList.toggle('cur', i===pi));
+  $('#navCap').innerHTML = pi === 0 ? '<b>准备出发</b>' : pi === PHASES.length-1 ? '<b>结果</b>' : `第 ${pi} 步 · <b>${PHASES[pi].name}</b>`;
+  M.forEach(m => {
+    const v = m.veil;
+    if (pi === PHASES.length-1) {
+      v.className = 'veil on';
+      v.firstElementChild.innerHTML = `${m.ok?'到达目标':'未到达'}${mark(m.ok)}<small>误差 ${m.ne.toFixed(2)} m</small>`;
+    } else if ((NOT_ENTERED[m.id]||[]).includes(pi)) {
+      v.className = 'veil on';
+      v.firstElementChild.innerHTML = '未进入此步骤<small>此前已用完步数</small>';
+    } else v.className = 'veil';
+  });
+}
+function seek(t){
+  cur = Math.max(0, Math.min(DUR, t));
+  if (ready) { try { atlas.currentTime = Math.min(cur, (atlas.duration||DUR) - 0.02); } catch(e){} }
+  render(cur);
+}
+function setPlaying(p){
+  if (!ready) { if (p) { wantPlay = true; if (!navStarted) { navStarted = true; load(); } } return; }
+  if (p && cur >= DUR - 0.05) seek(0);
+  playing = p;
+  p ? atlas.play().catch(() => { playing = false; icon(); }) : atlas.pause();
+  icon();
+}
+function icon(){
+  $('#playIcon').innerHTML = playing ? '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>' : '<path d="M4 2.5v11l9.5-5.5z"/>';
+  $('#play').setAttribute('aria-label', playing ? '暂停' : '播放');
+}
+function tick(){
+  if (playing) { cur = atlas.currentTime; if (atlas.ended || cur >= DUR-0.03) { cur = DUR; setPlaying(false); } draw(); render(cur); }
+  requestAnimationFrame(tick);
+}
+atlas.addEventListener('seeked', draw);
+atlas.addEventListener('ended', () => { cur = DUR; setPlaying(false); render(cur); });
+async function load(){
+  atlas.crossOrigin = 'anonymous';
+  atlas.addEventListener('loadeddata', () => {
+    ready = true; lastPi = -1;
+    $('#navFig').classList.add('ready');
+    atlas.currentTime = cur > 0 ? cur : 0.001;
+    render(cur);
+    if (wantPlay) { wantPlay = false; setPlaying(true); }
+  }, {once:true});
+  atlas.addEventListener('canplay', draw, {once:true});
+  try {
+    const localResp = await fetch(window.DC_LOCAL + 'media/atlas.mp4');
+    if (localResp.ok) {
+      const blob = await localResp.blob();
+      atlas.src = URL.createObjectURL(blob);
+    } else { atlas.preload = 'auto'; atlas.src = window.DC_REMOTE + 'media/atlas.mp4?v=spectral'; }
+  } catch (e) { atlas.preload = 'auto'; atlas.src = window.DC_REMOTE + 'media/atlas.mp4?v=spectral'; }
+  atlas.load();
+}
+$('#play').onclick = () => setPlaying(!playing);
+const track = $('#track');
+const tAt = e => { const r = track.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX-r.left)/r.width)) * DUR; };
+track.addEventListener('pointerdown', e => { scrubbing = true; track.setPointerCapture(e.pointerId); seek(tAt(e)); });
+track.addEventListener('pointermove', e => { if (scrubbing) seek(tAt(e)); });
+track.addEventListener('pointerup', () => { scrubbing = false; });
+
+/* ================= spatial reasoning ================= */
+const SPATIAL = {"cases":[{"id":2500,"title":"相对距离","q":"电视和垃圾桶，哪个物体的包围盒中心离单人沙发更近？","gt":"电视","scene":"scene-38","methods":[{"id":"NSL","key":"nsl","frame":27,"ans":"电视","ok":true},{"id":"TradSL","key":"tradsl","frame":27,"ans":"垃圾桶","ok":false},{"id":"DA2","key":"da2","frame":27,"ans":"垃圾桶","ok":false},{"id":"GT","key":"gt","frame":27,"ans":"电视","ok":true}],"objects":[{"name":"单人沙发","xy":[7.602,-5.425]},{"name":"垃圾桶","xy":[8.651,-3.155]},{"name":"电视","xy":[6.68,-4.241]}]},{"id":2424,"title":"相对方向","q":"站在门的中心，面朝沙发中心，垃圾桶位于前方、左侧、后方还是右侧？","gt":"前方","scene":"scene-38","methods":[{"id":"NSL","key":"nsl","frame":20,"ans":"前方","ok":true},{"id":"TradSL","key":"tradsl","frame":20,"ans":"右侧","ok":false},{"id":"DA2","key":"da2","frame":20,"ans":"右侧","ok":false},{"id":"GT","key":"gt","frame":20,"ans":"前方","ok":true}],"objects":[{"name":"门","xy":[14.926,-1.713]},{"name":"沙发","xy":[9.587,-4.245]},{"name":"垃圾桶","xy":[8.651,-3.155]}]}],"scenes":{"scene-38":{"bounds":[3.0004892349243164,-7.941626780524522,17.10123460002593,1.5609545685060597],"size":[1200,809],"frames":[[5.0,-0.5,1.0,0.0001],[5.168,-0.5,1.0,0.0004],[5.335,-0.5,1.0,0.0008],[5.503,-0.5,1.0,0.0017],[5.67,-0.5,0.9999,0.0131],[5.838,-0.496,0.9984,0.0571],[6.004,-0.481,0.9964,0.085],[6.171,-0.465,0.9968,0.0804],[6.338,-0.455,0.9985,0.0555],[6.505,-0.447,0.9991,0.0421],[6.673,-0.439,0.9964,-0.0849],[6.839,-0.46,0.7728,-0.6346],[6.883,-0.611,0.3046,-0.9525],[6.914,-0.776,0.2172,-0.9761],[6.944,-0.939,0.3662,-0.9305],[7.033,-1.081,0.528,-0.8492],[7.127,-1.219,0.5602,-0.8284],[7.22,-1.359,0.5719,-0.8203],[7.318,-1.494,0.6172,-0.7868],[7.429,-1.619,0.626,-0.7798],[7.529,-1.754,0.7086,-0.7056],[7.658,-1.856,0.8036,-0.5952],[7.8,-1.946,0.8421,-0.5393],[7.94,-2.038,0.8349,-0.5503],[8.08,-2.13,0.858,-0.5137],[8.219,-2.222,0.7638,-0.6454],[8.202,-2.281,0.9701,0.2425],[8.286,-2.158,-0.2744,-0.9616],[8.2,-2.302,-0.5682,-0.8229],[8.1,-2.435,-0.6065,-0.7951],[7.995,-2.564,-0.5635,-0.8261],[7.917,-2.708,-0.5155,-0.8569]]}}};
+const KEY_PATH = `<span><svg viewBox="0 0 16 12"><path d="M1 6H15" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linecap="round"/></svg>采集路径（32 帧）</span>
+  <span><svg viewBox="0 0 16 12"><path d="M8 1 13 6 8 11 3 6z" fill="#F2C94C" stroke="#141413"/></svg>题目里的物体</span>
+  <span><svg viewBox="0 0 16 12"><path d="M3 10 L14 3 A9 9 0 0 1 15 10Z" fill="#fff" fill-opacity=".55" stroke="#fff" stroke-width="1"/><circle cx="3" cy="10" r="1.8" fill="#fff" stroke="#141413" stroke-width=".8"/></svg>观测位置与朝向</span>`;
+const SPATIAL_CASES = [SPATIAL.cases[1], SPATIAL.cases[0]];
+let task = 0, view = 'cloud';
+
+$('#taskSeg').innerHTML = SPATIAL_CASES.map((c,i) => `<button data-i="${i}" aria-pressed="${i===task}">${c.title}</button>`).join('');
+$('#spQuad').innerHTML = ['nsl','tradsl','da2','gt'].map((k,i) => `
+  <div class="tile" style="--c:${COLOR[['NSL','TradSL','DA2','GT'][i]]}">
+    <img alt="" decoding="async"><span class="tag">${['NSL','TradSL','DA2','GT'][i]}</span>
+  </div>`).join('');
+const spTiles = [...$('#spQuad').children];
+
+function drawMap(c){
+  const scene = SPATIAL.scenes[c.scene], [W,H] = scene.size;
+  const [xmin,ymin,xmax,ymax] = scene.bounds, ppm = W/(xmax-xmin);
+  const P = (x,y) => [(x-xmin)*ppm, (ymax-y)*ppm];
+  const pts = scene.frames.map(f => P(f[0],f[1])).concat(c.objects.map(o => P(o.xy[0],o.xy[1])));
+  let x0 = Math.min(...pts.map(p=>p[0])), x1 = Math.max(...pts.map(p=>p[0]));
+  let y0 = Math.min(...pts.map(p=>p[1])), y1 = Math.max(...pts.map(p=>p[1]));
+  const pad = 1.1*ppm; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  y0 -= (y1-y0)*.16;
+  const aspect = 666/960; let w = x1-x0, h = y1-y0;
+  if (w/h > aspect) { const nh = w/aspect; y0 -= (nh-h)/2; h = nh; } else { const nw = h*aspect; x0 -= (nw-w)/2; w = nw; }
+  const u = w/100;
+  const svg = $('#spMap');
+  svg.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`);
+  const path = scene.frames.map(f => P(f[0],f[1]).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const byFrame = {};
+  c.methods.forEach(m => (byFrame[m.frame] = byFrame[m.frame] || []).push(m));
+  const fs = 3.1*u, R = 11*u, HALF = 30;
+  const at = (x,y,deg,r) => [x + Math.cos(deg*Math.PI/180)*r, y + Math.sin(deg*Math.PI/180)*r];
+  const cones = [], chips = [];
+  const tw = t => [...t].reduce((a,ch) => a + (ch.charCodeAt(0) > 255 ? 1 : .62)*fs, 0);
+  Object.entries(byFrame).forEach(([fid]) => {
+    const f = scene.frames[+fid], [px,py] = P(f[0],f[1]);
+    const ang = Math.atan2(-f[3], f[2]) * 180/Math.PI;
+    const [x1,y1] = at(px,py,ang-HALF,R), [x2,y2] = at(px,py,ang+HALF,R);
+    cones.push(`<path d="M${px} ${py}L${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}Z" fill="#fff" fill-opacity=".45" stroke="#fff" stroke-width="${.45*u}" stroke-linejoin="round"/>`);
+    cones.push(`<circle cx="${px}" cy="${py}" r="${1.1*u}" fill="#fff" stroke="#141413" stroke-width="${.4*u}"/>`);
+    const cw = tw('四组同一观测帧') + 2.6*u, ch = fs*1.7;
+    const [cx,cy] = at(px,py,ang,R + 4.5*u);
+    chips.push({px, py, cx: Math.max(x0+cw/2+u, Math.min(x0+w-cw/2-u, cx)), cy: Math.max(y0+ch/2+u, Math.min(y0+h-ch/2-u, cy)), cw, ch});
+  });
+  const chipSvg = chips.map(k => `<line x1="${k.px}" y1="${k.py}" x2="${k.cx}" y2="${k.cy}" stroke="#141413" stroke-opacity=".7" stroke-width="${.35*u}"/>
+      <rect x="${k.cx-k.cw/2}" y="${k.cy-k.ch/2}" width="${k.cw}" height="${k.ch}" rx="${.9*u}" fill="#141413" fill-opacity=".85"/>
+      <text x="${k.cx-k.cw/2+1.3*u}" y="${k.cy + fs*.36}" font-size="${fs}" font-weight="700" fill="#fff">四组同一观测帧</text>`).join('');
+  const arrows = cones.join('') + `<g font-family="Noto Sans SC, PingFang SC, sans-serif">${chipSvg}</g>`;
+  const objs = c.objects.map(o => {
+    const [px,py] = P(o.xy[0],o.xy[1]), s = 1.8*u;
+    return `<path d="M${px} ${py-s}L${px+s} ${py}L${px} ${py+s}L${px-s} ${py}Z" fill="#F2C94C" stroke="#141413" stroke-width="${.35*u}"/>
+      <text x="${px}" y="${py - s - 1.1*u}" text-anchor="middle" font-size="${3.3*u}" font-family="Noto Sans SC, PingFang SC, sans-serif" font-weight="700" fill="#fff" stroke="#141413" stroke-width="${.9*u}" paint-order="stroke">${o.name}</text>`;
+  }).join('');
+  svg.innerHTML = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#B49C84"/>
+    <image href="${window.DC_LOCAL}media/spatial/${c.scene}.webp" x="0" y="0" width="${W}" height="${H}"/>
+    <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#141413" opacity=".22"/>
+    <polyline points="${path}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="${.5*u}" stroke-dasharray="${1.2*u} ${1*u}" stroke-linecap="round"/>
+    ${arrows}${objs}`;
+}
+function spRender(){
+  const c = SPATIAL_CASES[task];
+  $('#spCap').innerHTML = `<b>${c.q}</b>`;
+  c.methods.forEach((m,i) => {
+    const t = spTiles[i], img = t.querySelector('img');
+    img.className = view === 'cloud' ? 'recon' : '';
+    img.alt = `${m.id} ${view === 'cloud' ? '点云' : '原图'}`;
+    const rel = view === 'rgb' ? `media/spatial/${c.id}-rgb.webp` : `media/spatial/${c.id}-${m.key}-cloud.webp`;
+    img.onerror = () => { img.onerror = null; img.src = window.DC_REMOTE + rel; };
+    img.src = window.DC_LOCAL + rel;
+  });
+  $('#spResults').innerHTML = c.methods.map(m => `<li style="--c:${COLOR[m.id]}"><b>${m.id}</b>${m.ans}<span class="${m.ok?'ok':'no'}">${m.ok?'✓':'✗'}</span></li>`).join('')
+    + `<li class="gt">正确答案 <strong>${c.gt}</strong></li>`;
+  $('#spKey').innerHTML = KEY_PATH;
+  drawMap(c);
+}
+function segGroup(el, fn){
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
+    fn(b);
+  });
+}
+segGroup($('#taskSeg'), b => { task = +b.dataset.i; spRender(); });
+segGroup($('#viewSeg'), b => { view = b.dataset.v; spRender(); });
+spRender();
+
+new IntersectionObserver((entries, observer) => {
+  if (!entries.some(e => e.isIntersecting) || navStarted) return;
+  navStarted = true; observer.disconnect(); load();
+}, {rootMargin:'0px 0px 800px 0px'}).observe($('#navFig'));
+
+render(0);
+requestAnimationFrame(tick);
+})();
+</script>
+
+<!-- ==================== 3. Pixel-by-Pixel Depth Comparison Engine ==================== -->
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const W = 1280, H = 720, N = W*H;
+const CMAP = '5e4fa25c51a35a53a45855a55757a6555aa7535ca8515ea95060aa4e63ab4c65ac4b67ad4969ae476caf456eb04470b14272b24075b43e77b53d79b63b7bb7397db83880b93682ba3484bb3286bc3389bc358bbb378dba398fb93b92b83d94b73f96b64199b5439bb5459db4479fb349a2b24ba4b14da6b04fa8af51abae53adad55afac57b2ab59b4aa5bb6a95db8a85fbba761bda663bfa566c2a568c3a46bc4a46ec5a470c6a473c7a476c8a478c9a47bcaa47ecba481cca483cda486cea489cfa48bd0a48ed1a491d2a493d3a496d5a499d6a49cd7a49ed8a4a1d9a4a4daa4a6dba4a9dca4acdda3aedea3b0dfa2b3e0a2b5e1a1b7e2a1bae3a0bce4a0bee5a0c0e59fc3e69fc5e79ec7e89ecae99dccea9dceeb9cd1ec9cd3ed9bd5ee9bd8ef9adaf09adcf199dff299e1f398e3f498e6f598e6f599e7f59be8f69ce9f69eeaf69febf7a1ecf7a2edf8a4eef8a5eff8a7f0f9a8f1f9aaf2faabf3faadf4faaef5fbb0f6fbb2f7fcb3f8fcb5f9fcb6fafdb8fbfdb9fcfebbfdfebcfefebefefebdfefdbbfefbb9fefab7fef9b5fef8b3fef7b1fef5affef4adfef3abfef2a9fef1a7feefa5feeea3feeda1feec9ffeea9dfee99bfee899fee797fee695fee493fee391fee28ffee18dfee08bfdde89fddc87fdda86fdd884fdd682fdd481fdd27ffdd07dfdce7cfdcc7afdca78fdc877fdc675fdc473fdc272fdc070fdbe6ffdbc6dfdba6bfdb86afdb668fdb466fdb265fdb063fdae61fcac60fcaa5ffca75efba55cfba25bfb9f5afa9d59fa9a58fa9857f99555f99354f89053f88e52f88b51f7894ff7864ef7834df6814cf67e4bf67c4af57948f57747f57446f47245f46f44f46d43f26b43f16943f06744ef6544ed6345ec6145eb6046ea5e46e95c47e75a47e65848e55648e45549e25349e1514ae04f4adf4d4bde4b4bdc494bdb484cda464cd9444dd8424dd6404ed53e4ed33c4ed13a4ecf384dcd354dcb334cc9304cc62e4bc42c4bc2294ac0274abe2449bc2249ba2048b71d48b51b47b31847b11646af1446ad1145aa0f45a80c44a60a44a40843a20543a003429e0142'.match(/.{6}/g).map(h => [0,2,4].map(i => parseInt(h.slice(i,i+2),16)));
+const VIEWS = [
+  {k:'ir', name:'Reference', c:'#FAF9F5'}, {k:'gt', name:'Ground truth', c:'var(--gt)'},
+  {k:'nsl', name:'NSL', c:'var(--nsl)'}, {k:'lingbot', name:'LingBot-Depth', c:'var(--lingbot)'},
+  {k:'da2', name:'DA2', c:'var(--da2)'}, {k:'raw', name:'Raw depth', c:'var(--raw)'},
+];
+const METHODS = ['nsl','lingbot','da2','raw'];
+const SCENES = ['d435i-merged/000003','gemini335l/000014','gemini335l/000009','gemini335l/000004','gemini335l/000012','gemini335l/000006','gemini335l/000008','d435i-merged/000005'];
+const SCENE_NAMES = ['矿泉水瓶','烧水壶','黑色瓶子','玻璃罐','手机','玩具车','玻璃杯','纸杯'];
+const label = id => SCENE_NAMES[SCENES.indexOf(id)];
+const HOLE = [24,36,48], EDGE = [140,185,180];
+
+let scene = SCENES[0], mode = 'on', scale = 1, px = 0, py = 0, lo = 450, hi = 2600, csrc = 'gt';
+const data = {}, masks = {}, outlines = {}, src = {}, cvs = {};
+
+$('#dcScene').innerHTML = SCENES.map(id => `<button data-s="${id}" aria-pressed="${id===scene}">${label(id)}</button>`).join('');
+$('#dcGrid').innerHTML = VIEWS.map(v => `<div class="tile w" style="--c:${v.c}"><canvas width="${W}" height="${H}"></canvas><span class="tag">${v.name}</span><span class="chip" id="dc-${v.k}" hidden></span></div>`).join('');
+VIEWS.forEach((v,i) => {
+  cvs[v.k] = $('#dcGrid').children[i].querySelector('canvas');
+  src[v.k] = Object.assign(document.createElement('canvas'), {width:W, height:H});
+});
+
+function showPoster(id, m){
+  window.dcLoadImg(`depth-comparison/pixels/${id}/ir-${m}.png`).then(poster => {
+    if (data.gt) return;
+    VIEWS.forEach(v => src[v.k].getContext('2d').drawImage(poster, 0, 0, W, H));
+    blit();
+  }).catch(()=>{});
+}
+showPoster(scene, mode);
+
+function clampPan(){ if (scale === 1) { px = py = 0; } const mx = W*(scale-1)/2, my = H*(scale-1)/2; px = Math.max(-mx, Math.min(mx, px)); py = Math.max(-my, Math.min(my, py)); }
+function draw(){
+  clampPan();
+  $('#dcStage').classList.toggle('zoomed', scale > 1);
+  $('#dcZoom').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.z - scale) < .05));
+  blit(); scheduleRange();
+}
+function blit(){
+  VIEWS.forEach(v => { const c = cvs[v.k].getContext('2d'); c.imageSmoothingEnabled = false; c.fillStyle = '#182430'; c.fillRect(0,0,W,H);
+    c.drawImage(src[v.k], W*(1-scale)/2 + px, H*(1-scale)/2 + py, W*scale, H*scale); });
+}
+function zoomTo(next, cx = 0, cy = 0){
+  next = Math.max(1, Math.min(4, next)); const r = next/scale;
+  px = cx - (cx - px)*r; py = cy - (cy - py)*r; scale = next; draw();
+}
+$('#dcGrid').querySelectorAll('.tile').forEach(tile => {
+  const at = e => { const b = tile.getBoundingClientRect(); return [(e.clientX-b.left)*W/b.width - W/2, (e.clientY-b.top)*H/b.height - H/2]; };
+  let last = null;
+  tile.addEventListener('pointerdown', e => { if (scale === 1 && e.pointerType === 'touch') return; last = [e.clientX, e.clientY]; tile.setPointerCapture(e.pointerId); });
+  tile.addEventListener('pointermove', e => { if (!last) return; px += (e.clientX-last[0])*W/tile.clientWidth; py += (e.clientY-last[1])*H/tile.clientHeight; last = [e.clientX, e.clientY]; draw(); });
+  const end = () => last = null; tile.addEventListener('pointerup', end); tile.addEventListener('pointercancel', end);
+  tile.addEventListener('dblclick', e => { e.preventDefault(); zoomTo(scale >= 4 ? 1 : scale*2, ...at(e)); });
+  tile.addEventListener('wheel', e => { if (!e.ctrlKey && scale === 1) return; e.preventDefault(); zoomTo(scale*(e.deltaY < 0 ? 1.12 : 1/1.12), ...at(e)); }, {passive:false});
+});
+
+function edge(d, t, r){
+  const b = new Uint8Array(N);
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++){ const i=y*W+x; if(!(d[i]>0&&isFinite(d[i]))) continue;
+    for (const j of [x<W-1?i+1:-1, y<H-1?i+W:-1]) if (j>=0&&d[j]>0&&isFinite(d[j])&&Math.abs(d[i]-d[j])>t){ b[i]=1; b[j]=1; } }
+  if (!r) return b;
+  const sum = new Int32Array((W+1)*(H+1)), out = new Uint8Array(N);
+  for (let y=0;y<H;y++){ let row=0; for (let x=0;x<W;x++){ row+=b[y*W+x]; sum[(y+1)*(W+1)+x+1]=sum[y*(W+1)+x+1]+row; } }
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++){ const a=Math.max(0,x-r), bb=Math.min(W,x+r+1), c=Math.max(0,y-r), dd=Math.min(H,y+r+1);
+    out[y*W+x] = sum[dd*(W+1)+bb]-sum[c*(W+1)+bb]-sum[dd*(W+1)+a]+sum[c*(W+1)+a] > 0; }
+  return out;
+}
+function outline(depth, mask){
+  const valid = new Uint8Array(N), line = new Uint8Array(N);
+  for (let i=0;i<N;i++) valid[i] = !mask?.[i] && Number.isFinite(depth[i]) && depth[i] > 0;
+  for (let i=0;i<N;i++){ if (valid[i]) continue; const x=i%W;
+    line[i] = (x>0&&valid[i-1]) || (x+1<W&&valid[i+1]) || (i>=W&&valid[i-W]) || (i+W<N&&valid[i+W]); }
+  return line;
+}
+function openContour(valid, radius){
+  let a = valid.slice(), b = new Uint8Array(N);
+  for (const erode of [true,false]) for (let pass=0; pass<radius; pass++){
+    const square = (erode ? pass : radius-1-pass) % 2 === 1;
+    for (let y=0;y<H;y++){ const top=Math.max(0,y-1)*W, row=y*W, bot=Math.min(H-1,y+1)*W;
+      for (let x=0;x<W;x++){ const i=row+x; if (a[i]!==Number(erode)){ b[i]=a[i]; continue; }
+        const l=Math.max(0,x-1), r=Math.min(W-1,x+1);
+        const s = a[top+x]+a[bot+x]+a[row+l]+a[row+r] + (square ? a[top+l]+a[top+r]+a[bot+l]+a[bot+r] : 0);
+        b[i] = erode ? s === (square?8:4) : s > 0; } }
+    [a,b] = [b,a];
+  }
+  return a;
+}
+function smoothNsl(base, strength){
+  const valid = new Uint8Array(N), out = base.slice();
+  for (let i=0;i<N;i++) valid[i] = !base[i] && Number.isFinite(data.nsl[i]) && data.nsl[i] > 0;
+  for (let y=0;y<H;y++){ const up=Math.max(0,y-1)*W, row=y*W, dn=Math.min(H-1,y+1)*W;
+    for (let x=0;x<W;x++){ if (!valid[row+x]) continue; const l=Math.max(0,x-1), r=Math.min(W-1,x+1);
+      if (valid[up+l]+valid[up+x]+valid[up+r]+valid[row+l]+valid[row+x]+valid[row+r]+valid[dn+l]+valid[dn+x]+valid[dn+r] < 5) out[row+x]=1; } }
+  for (let i=0;i<N;i++) valid[i] = valid[i] && !out[i];
+  const opened = openContour(valid, strength);
+  for (let i=0;i<N;i++) if (valid[i] && !opened[i]) out[i]=1;
+  return out;
+}
+function decodeDepth(buf){
+  if (buf.byteLength !== N*4) throw Error('深度尺寸不符');
+  const bytes = new Uint8Array(buf), bits = new Uint32Array(N);
+  for (let y=0;y<H;y++){ let prev=0; for (let x=0;x<W;x++){ const i=y*W+x;
+    prev ^= bytes[i] | (bytes[N+i]<<8) | (bytes[2*N+i]<<16) | (bytes[3*N+i]<<24); bits[i]=prev; } }
+  return new Float32Array(bits.buffer);
+}
+
+const stats = {};
+function paint(){
+  for (const k of ['gt', ...METHODS]){
+    const d = data[k], mask = masks[k], line = outlines[k], im = new ImageData(W,H), px8 = im.data;
+    let total=0, count=0, err=0;
+    for (let i=0;i<N;i++){
+      const valid = isFinite(d[i]) && d[i] > 0 && !(mask && mask[i]);
+      const rgb = valid ? CMAP[Math.max(0, Math.min(255, Math.floor((d[i]-lo)/(hi-lo)*256)))] : line && line[i] ? EDGE : HOLE;
+      px8[i*4]=rgb[0]; px8[i*4+1]=rgb[1]; px8[i*4+2]=rgb[2]; px8[i*4+3]=255;
+      if (k !== 'gt' && data.gt[i] > 0 && isFinite(data.gt[i])){ total++; if (valid){ count++; err += Math.abs(d[i]-data.gt[i]); } }
+    }
+    src[k].getContext('2d').putImageData(im,0,0);
+    if (k !== 'gt') stats[k] = {mae: count ? err/count : NaN, cov: total ? count/total*100 : NaN};
+  }
+}
+function showStats(){
+  METHODS.forEach(k => { const el = $('#dc-'+k), st = stats[k]; el.hidden = false;
+    el.innerHTML = `<span title="越小越好">MAE <b>${isFinite(st.mae) ? st.mae.toFixed(2) : '—'}</b> mm</span><span title="有效深度覆盖率">覆盖率 <b>${isFinite(st.cov) ? st.cov.toFixed(2) : '—'}</b>%</span>`; });
+}
+function showKey(){ $('#dcKey').innerHTML = `${lo} mm<i></i>${hi} mm`; }
+let rangeTimer = null, lastView = '';
+function scheduleRange(){ if (!data.nsl) return; const sig = [scale,px,py].join(); if (sig === lastView) return; lastView = sig; clearTimeout(rangeTimer); rangeTimer = setTimeout(autoRange, 140); }
+function autoRange(){ if (computeRange()) { paint(); showKey(); blit(); } }
+function computeRange(){
+  const d = data[csrc], m = masks[csrc], v = [];
+  for (let y=0;y<H;y+=2) for (let x=0;x<W;x+=2){ const sx=W*(1-scale)/2+px+x*scale, sy=H*(1-scale)/2+py+y*scale, i=y*W+x;
+    if (sx>=0&&sx<W&&sy>=0&&sy<H&&d[i]>0&&isFinite(d[i])&&!(m&&m[i])) v.push(d[i]); }
+  if (!v.length) return false;
+  v.sort((a,b) => a-b);
+  const n = Math.floor(v[Math.floor(v.length*.02)]), f = Math.max(n+1, Math.ceil(v[Math.floor(v.length*.98)]));
+  if (n === lo && f === hi) return false;
+  lo = n; hi = f; return true;
+}
+
+const cache = {}; let seq = 0;
+async function fetchScene(id, m){
+  const key = id+'-'+m; if (cache[key]) return cache[key];
+  const entries = await Promise.all(['gt','nsl','raw','lingbot','da2'].map(async k => {
+    const r = await window.dcFetch(`depth-comparison/pixels/${id}/${['raw','gt'].includes(k) ? k : k+'-'+m}.bin.gz`);
+    const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const vals = k === 'raw' ? new Uint16Array(buf) : decodeDepth(buf);
+    if (vals.length !== N) throw Error('深度尺寸不符');
+    return [k, vals];
+  }));
+  const img = await window.dcLoadImg(`depth-comparison/pixels/${id}/ir-${m}.png`);
+  const keys = Object.keys(cache); if (keys.length >= 3) delete cache[keys[0]];
+  return cache[key] = {depth: Object.fromEntries(entries), img};
+}
+async function load(){
+  const s = ++seq;
+  $('#dcVeil').classList.add('on');
+  $('#dcCap').innerHTML = `<b>${label(scene)}</b> · 实时像素级深度对比`;
+  $('#dcVeil').innerHTML = `<div>${data.gt ? '正在切换场景…' : '正在加载高精度深度数据…'}</div>`;
+  try {
+    const sc = await fetchScene(scene, mode);
+    if (s !== seq) return;
+    Object.assign(data, sc.depth);
+    src.ir.getContext('2d').drawImage(sc.img, 0, 0, W, H);
+    for (const k of ['lingbot','da2']) masks[k] = edge(data[k], 100, 2);
+    masks.raw = null; masks.gt = null;
+    masks.nsl = smoothNsl(edge(data.nsl, 100, 1), 4);
+    for (const k of METHODS) outlines[k] = outline(data[k], masks[k]);
+    outlines.gt = null;
+    scale = 1; px = 0; py = 0; lastView = [1,0,0].join();
+    lo = 450; hi = 2600; computeRange(); paint(); showStats(); showKey(); draw();
+    $('#dcVeil').classList.remove('on');
+  } catch (e) {
+    if (s === seq) $('#dcVeil').innerHTML = `<div>${e.message}<small>请稍后重试或切换已缓存场景</small></div>`;
+  }
+}
+function segGroup(el, fn){ el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b)); fn(b); }); }
+segGroup($('#dcScene'), b => { scene = b.dataset.s; showPoster(scene, mode); load(); });
+segGroup($('#dcMode'), b => { mode = b.dataset.m; showPoster(scene, mode); load(); });
+$('#dcZoom').addEventListener('click', e => { const b = e.target.closest('button'); if (b) zoomTo(+b.dataset.z); });
+segGroup($('#dcSource'), b => { csrc = b.dataset.src; if (data.gt && computeRange()) { paint(); showKey(); blit(); } });
+
+let depthStarted = false;
+function startDepth(){ if (depthStarted) return; depthStarted = true; load(); }
+new IntersectionObserver(es => {
+  if (es.some(e => e.isIntersecting)) startDepth();
+}, {rootMargin:'800px 0px'}).observe($('#dcFig'));
+})();
+</script>
+</body>
+</html>
