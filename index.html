@@ -702,8 +702,8 @@ footer.site-footer{
         </div>
         <div class="metric-cell">
           <div class="metric-val">&lt; 1 mm</div>
-          <div class="metric-label">复杂场景亚毫米级精度</div>
-          <div class="metric-note">在复杂场景近场实测中，深度精度优于 1 mm</div>
+          <div class="metric-label">亚毫米级测距精度</div>
+          <div class="metric-note">近距实测精度达 0.48 mm，逐像素 1σ 稳定度达 0.076 mm</div>
         </div>
         <div class="metric-cell">
           <div class="metric-val">20 → 100</div>
@@ -1063,8 +1063,8 @@ footer.site-footer{
             <p>以初始度量深度为 Prompt，引入预训练视觉基础模型先验，经 DPT Decoder 精修透明塑料、暗色玻璃、薄壁壶把与遮挡边缘。</p>
           </div>
           <div>
-            <h4>03 · 兼顾双目与单目形态</h4>
-            <p>实测验证同一框架既支持主动双目高精度重建，也能在单目加已知投影图案条件下稳定恢复稠密度量深度。</p>
+            <h4>03 · 亚毫米级精度：双目 0.48 mm / 单目 0.93 mm</h4>
+            <p>RealSense @0.2 m 实测：双目精度达 <b>0.48 mm</b>（0.22 pix）；即便仅用单目加已知投影图案，仍可恢复 <b>0.93 mm</b> 亚毫米级稠密深度。</p>
           </div>
         </div>
       </div>
@@ -1100,7 +1100,7 @@ footer.site-footer{
       <span class="sec-num">04 · 复杂场景实测基准</span>
       <h2>复杂场景评测：在“传感器杀手”下的逐像素对决</h2>
       <p>
-        以下交互式评测基于 Intel RealSense D435i 与 Orbbec Gemini 335L 的真实采集数据，在透明、暗色、高反光等复杂场景下实现<b>优于 1 mm 的精细几何精度</b>与<b>完整覆盖</b>。点击下方场景切换「矿泉水瓶」「烧水壶」「玻璃杯」等难例，可使用 <b>2× / 4×</b> 同步放大并拖拽画面，在同一色阶下逐像素对比各方案与真值（Ground truth）。
+        以下交互式评测基于 Intel RealSense D435i 与 Orbbec Gemini 335L 的真实采集数据，重点检验在透明、暗色、高反光等极端复杂场景下的深度精度与完整覆盖表现。点击下方场景切换「矿泉水瓶」「烧水壶」「玻璃杯」等难例，可使用 <b>2× / 4×</b> 同步放大并拖拽画面，在同一色阶下逐像素对比各方案与真值（Ground truth）。
       </p>
     </div>
 
@@ -1156,7 +1156,7 @@ footer.site-footer{
 
         <div class="perf-block">
           <h3>逐像素重复性对比（时间标准差 1σ）</h3>
-          <p class="perf-sub">复杂场景近场精度优于 1 mm · 越小越稳</p>
+          <p class="perf-sub">全近场保持亚毫米级（&lt; 1 mm）稳定度 · 越小越稳</p>
           <div class="table-wrap" style="margin-top:0">
             <table class="swiss-table" style="min-width:340px">
               <thead><tr><th>标称距离 (m)</th><th class="num">D435 原生 (mm)</th><th class="num">NSL (mm)</th></tr></thead>
