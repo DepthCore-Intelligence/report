@@ -573,7 +573,7 @@ footer.site-footer{
 
 .man-status.loading::after{content:' …';animation:pulse-loader 1.2s ease-in-out infinite}
 @keyframes pulse-loader{0%,100%{opacity:.48}50%{opacity:1}}
-/* Elegant 2px Clay hairline progress bar for streaming stages */
+/* Elegant 2px Clay hairline progress bar + synchronized group shimmer transitions */
 .stage{position:relative;overflow:hidden}
 .stage.is-loading::before{
   content:"";position:absolute;left:0;top:0;height:2px;width:36%;z-index:10;
@@ -581,8 +581,42 @@ footer.site-footer{
   animation:dc-sweep 1.15s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none;
 }
 @keyframes dc-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(380%)}}
-.stage.dc .veil{background:rgba(20,20,19,.18);backdrop-filter:blur(2px);font-size:12px;letter-spacing:.04em}
-.fisheye-frame{opacity:0;transition:opacity .35s ease}
+@keyframes dc-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Warm-paper skeleton for PPT figure groups + synchronized atomic reveal */
+.ed-frame{
+  background:linear-gradient(100deg,var(--paper) 30%,var(--ivory) 50%,var(--paper) 70%);
+  background-size:200% 100%;
+  animation:dc-shimmer 1.8s ease-in-out infinite;
+}
+.ed-frame.dark{
+  background:linear-gradient(100deg,#181816 30%,#242421 50%,#181816 70%);
+  background-size:200% 100%;
+}
+.fig-grid-2 .ed-frame img,.fig-grid-3 .ed-frame img,.fig-grid-4 .ed-frame img,
+.ed-fig > .ed-frame img{
+  opacity:0;transition:opacity .42s cubic-bezier(.22,1,.36,1);
+}
+.group-ready .ed-frame,.ed-fig.group-ready .ed-frame{animation:none;background:#fff}
+.group-ready .ed-frame.dark,.ed-fig.group-ready .ed-frame.dark{animation:none;background:var(--ink)}
+.group-ready .ed-frame img,.ed-fig.group-ready .ed-frame img{opacity:1}
+
+/* Synchronized stage tile transition for Pinhole (6-up) & Spatial (4-up) */
+#dcGrid .tile,#spQuad .tile{
+  background:linear-gradient(100deg,#181816 30%,#242421 50%,#181816 70%);
+  background-size:200% 100%;
+  animation:dc-shimmer 1.8s ease-in-out infinite;
+}
+#dcStage.synced-ready #dcGrid .tile,#spFig.synced-ready #spQuad .tile{animation:none;background:#000}
+#dcGrid canvas,#dcGrid .chip,#spQuad img{
+  opacity:0;transition:opacity .38s cubic-bezier(.22,1,.36,1);
+}
+#dcStage.synced-ready #dcGrid canvas,#dcStage.synced-ready #dcGrid .chip,
+#spFig.synced-ready #spQuad img{opacity:1}
+#dcStage.is-loading.synced-ready #dcGrid canvas,#spFig.is-loading.synced-ready #spQuad img{opacity:.48}
+
+.stage.dc .veil{background:rgba(20,20,19,.24);backdrop-filter:blur(2px);font-size:12px;letter-spacing:.04em}
+.fisheye-frame{opacity:0;transition:opacity .4s ease}
 .fisheye-frame.loaded{opacity:1}
 
 #atlas{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
@@ -1901,21 +1935,30 @@ function drawMap(c){
     <polyline points="${path}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="${.5*u}" stroke-dasharray="${1.2*u} ${1*u}" stroke-linecap="round"/>
     ${arrows}${objs}`;
 }
+let spSeq = 0;
 function spRender(){
-  const c = SPATIAL_CASES[task];
+  const c = SPATIAL_CASES[task], token = ++spSeq;
+  const spFig = $('#spFig'), spStage = spFig.querySelector('.stage');
   $('#spCap').innerHTML = `<b>${c.q}</b>`;
-  c.methods.forEach((m,i) => {
-    const t = spTiles[i], img = t.querySelector('img');
-    img.className = view === 'cloud' ? 'recon' : '';
-    img.alt = `${m.id} ${view === 'cloud' ? '点云' : '原图'}`;
-    const rel = view === 'rgb' ? `media/spatial/${c.id}-rgb.webp` : `media/spatial/${c.id}-${m.key}-cloud.webp`;
-    img.onerror = () => { img.onerror = null; img.src = window.DC_REMOTE + rel; };
-    img.src = window.DC_LOCAL + rel;
-  });
   $('#spResults').innerHTML = c.methods.map(m => `<li style="--c:${COLOR[m.id]}"><b>${m.id}</b>${m.ans}<span class="${m.ok?'ok':'no'}">${m.ok?'✓':'✗'}</span></li>`).join('')
     + `<li class="gt">正确答案 <strong>${c.gt}</strong></li>`;
   $('#spKey').innerHTML = KEY_PATH;
   drawMap(c);
+  spFig.classList.add('is-loading');
+  spStage?.classList.add('is-loading');
+  const rels = c.methods.map(m => view === 'rgb' ? `media/spatial/${c.id}-rgb.webp` : `media/spatial/${c.id}-${m.key}-cloud.webp`);
+  Promise.all(rels.map(rel => window.dcLoadImg(rel).catch(() => null))).then(imgs => {
+    if (token !== spSeq) return;
+    c.methods.forEach((m,i) => {
+      const img = spTiles[i].querySelector('img');
+      img.className = view === 'cloud' ? 'recon' : '';
+      img.alt = `${m.id} ${view === 'cloud' ? '点云' : '原图'}`;
+      if (imgs[i]) img.src = imgs[i].src;
+    });
+    spFig.classList.remove('is-loading');
+    spStage?.classList.remove('is-loading');
+    spFig.classList.add('synced-ready');
+  });
 }
 function segGroup(el, fn){
   el.addEventListener('click', e => {
@@ -1965,30 +2008,30 @@ VIEWS.forEach((v,i) => {
   src[v.k] = Object.assign(document.createElement('canvas'), {width:W, height:H});
 });
 
-// Instant 85 KB WebP preview for default scene (62x smaller than 5.3 MB .bin.gz!)
-const PREVIEW_META = {"lo":515,"hi":632,"stats":{"nsl":{"mae":6.06,"cov":95.76},"lingbot":{"mae":13.35,"cov":96.09},"da2":{"mae":546.02,"cov":90.85},"raw":{"mae":19.23,"cov":90.35}}};
+// Instant 85 KB WebP preview for default scene — 100% pixel/metric matched to JS smoothNsl+outline, revealed atomically as one group!
+const PREVIEW_META = {"lo":515,"hi":632,"stats":{"nsl":{"mae":5.98,"cov":95.75},"lingbot":{"mae":13.35,"cov":96.09},"da2":{"mae":546.02,"cov":90.85},"raw":{"mae":19.23,"cov":90.35}}};
 function loadInstantPreview(){
-  lo = PREVIEW_META.lo; hi = PREVIEW_META.hi;
-  Object.assign(stats, PREVIEW_META.stats);
-  showStats(); showKey();
+  const dcStage = $('#dcStage');
+  dcStage.classList.add('is-loading');
   $('#dcCap').innerHTML = `<b>${label(scene)}</b> · 实时像素级深度对比`;
-  VIEWS.forEach(v => {
+  Promise.all(VIEWS.map(v => new Promise(resolve => {
     const im = new Image();
     im.decoding = 'async';
-    im.onload = () => {
-      if (!previewOnly) return;
-      src[v.k].getContext('2d').drawImage(im, 0, 0, W, H);
-      blit();
-    };
+    im.onload = () => resolve([v.k, im]);
+    im.onerror = () => resolve([v.k, null]);
     im.src = `${window.DC_LOCAL}depth-comparison/preview/000003-${v.k}.webp`;
+  }))).then(pairs => {
+    if (!previewOnly) return;
+    lo = PREVIEW_META.lo; hi = PREVIEW_META.hi;
+    Object.assign(stats, PREVIEW_META.stats);
+    pairs.forEach(([k, im]) => { if (im) src[k].getContext('2d').drawImage(im, 0, 0, W, H); });
+    blit(); showStats(); showKey();
+    dcStage.classList.remove('is-loading');
+    dcStage.classList.add('synced-ready');
   });
 }
 function showPoster(id, m){
-  window.dcLoadImg(`depth-comparison/pixels/${id}/ir-${m}.png`).then(poster => {
-    if (data.gt) return;
-    VIEWS.forEach(v => src[v.k].getContext('2d').drawImage(poster, 0, 0, W, H));
-    blit();
-  }).catch(()=>{});
+  // Keep previous scene smoothly dimmed under the 2px Clay progress bar until all 6 new tiles are ready together
 }
 
 function clampPan(){ if (scale === 1) { px = py = 0; } const mx = W*(scale-1)/2, my = H*(scale-1)/2; px = Math.max(-mx, Math.min(mx, px)); py = Math.max(-my, Math.min(my, py)); }
@@ -2132,6 +2175,7 @@ async function load(){
     scale = 1; px = 0; py = 0; lastView = [1,0,0].join();
     lo = 450; hi = 2600; computeRange(); paint(); showStats(); showKey(); draw();
     $('#dcStage').classList.remove('is-loading');
+    $('#dcStage').classList.add('synced-ready');
   } catch (e) {
     if (s === seq) {
       $('#dcStage').classList.remove('is-loading');
@@ -2153,6 +2197,34 @@ function startDepth(){ if (depthStarted) return; depthStarted = true; loadInstan
 new IntersectionObserver(es => {
   if (es.some(e => e.isIntersecting)) startDepth();
 }, {rootMargin:'800px 0px'}).observe($('#dcFig'));
+})();
+
+/* ==================== 4. Synchronized Multi-Image Group Reveal ==================== */
+(() => {
+  const groups = [...document.querySelectorAll('.fig-grid-2, .fig-grid-3, .fig-grid-4')];
+  const singles = [...document.querySelectorAll('.ed-fig')].filter(el => !el.closest('.fig-grid-2, .fig-grid-3, .fig-grid-4'));
+  const revealGroup = el => {
+    const imgs = [...el.querySelectorAll('img')];
+    if (!imgs.length) { el.classList.add('group-ready'); return; }
+    let done = false;
+    const finish = () => { if (!done) { done = true; el.classList.add('group-ready'); } };
+    const timer = setTimeout(finish, 2600);
+    Promise.all(imgs.map(img => img.complete && img.naturalWidth > 0
+      ? (img.decode ? img.decode().catch(()=>{}) : Promise.resolve())
+      : new Promise(r => {
+          img.addEventListener('load', () => (img.decode ? img.decode().catch(()=>{}) : Promise.resolve()).then(r), {once:true});
+          img.addEventListener('error', r, {once:true});
+        })
+    )).then(() => { clearTimeout(timer); finish(); });
+  };
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      revealGroup(e.target);
+    });
+  }, {rootMargin:'350px 0px'});
+  [...groups, ...singles].forEach(el => io.observe(el));
 })();
 </script>
 </body>
