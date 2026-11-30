@@ -8,7 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="./demo-cache/media/depthcore-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="./demo-cache/manipulation.css" onerror="this.href='https://depthcore-intelligence.github.io/demo/manipulation.css'">
 <style>
 /* ==========================================================================
@@ -428,6 +429,18 @@ footer.site-footer{
 
 .man-status.loading::after{content:' …';animation:pulse-loader 1.2s ease-in-out infinite}
 @keyframes pulse-loader{0%,100%{opacity:.48}50%{opacity:1}}
+/* Elegant 2px Clay hairline progress bar for streaming stages */
+.stage{position:relative;overflow:hidden}
+.stage.is-loading::before{
+  content:"";position:absolute;left:0;top:0;height:2px;width:36%;z-index:10;
+  background:linear-gradient(90deg,transparent,var(--clay),transparent);
+  animation:dc-sweep 1.15s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none;
+}
+@keyframes dc-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(380%)}}
+.stage.dc .veil{background:rgba(20,20,19,.18);backdrop-filter:blur(2px);font-size:12px;letter-spacing:.04em}
+.fisheye-frame{opacity:0;transition:opacity .35s ease}
+.fisheye-frame.loaded{opacity:1}
+
 #atlas{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 
 /* ---------- Rock-Solid Responsive Breakpoints (Tablet, Phone, High Zoom) ---------- */
@@ -595,19 +608,19 @@ footer.site-footer{
       <!-- PPT Slide 5/6: Four 3D Sensor Families -->
       <div class="fig-block fig-grid-4">
         <figure class="ed-fig">
-          <div class="ed-frame r-4-3"><img src="./assets/opt/image14.jpg" loading="lazy" decoding="async" alt="双目与多视角相机"></div>
+          <div class="ed-frame r-4-3"><img src="./assets/opt/image14.webp" loading="lazy" decoding="async" alt="双目与多视角相机"></div>
           <figcaption class="ed-cap"><b>空间测量 · 相机</b> — 模拟人眼视差，但面对白墙等弱纹理区难以匹配。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame r-4-3"><img src="./assets/opt/image17.jpg" loading="lazy" decoding="async" alt="主动结构光传感器"></div>
+          <div class="ed-frame r-4-3"><img src="./assets/opt/image17.webp" loading="lazy" decoding="async" alt="主动结构光传感器"></div>
           <figcaption class="ed-cap"><span class="accent">空间测量 · 主动结构光</span> — 主动投射纹理光斑，室内近距精度潜力最高。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame r-4-3"><img src="./assets/opt/image15.jpg" loading="lazy" decoding="async" alt="激光雷达 LiDAR"></div>
+          <div class="ed-frame r-4-3"><img src="./assets/opt/image15.webp" loading="lazy" decoding="async" alt="激光雷达 LiDAR"></div>
           <figcaption class="ed-cap"><b>时间测量 · 激光雷达</b> — 适合室外百米级扫描，室内近距点云稀疏。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame r-4-3"><img src="./assets/opt/image16.jpg" loading="lazy" decoding="async" alt="飞行时间与单光子传感器"></div>
+          <div class="ed-frame r-4-3"><img src="./assets/opt/image16.webp" loading="lazy" decoding="async" alt="飞行时间与单光子传感器"></div>
           <figcaption class="ed-cap"><b>时间测量 · ToF / 单光子</b> — 室内极易受多径反射与反光串扰影响。</figcaption>
         </figure>
       </div>
@@ -628,11 +641,11 @@ footer.site-footer{
     <div class="wide">
       <div class="fig-block fig-grid-2">
         <figure class="ed-fig">
-          <div class="ed-frame r-16-9"><img src="./assets/opt/image25.jpg" loading="lazy" decoding="async" alt="室外激光雷达扫描示意"></div>
+          <div class="ed-frame r-16-9"><img src="./assets/opt/image25.webp" loading="lazy" decoding="async" alt="室外激光雷达扫描示意"></div>
           <figcaption class="ed-cap"><b>室外大范围 · 扫描式 LiDAR</b> — 光往返 20 ns 对应约 3 m，适合百米级宏观定位，近距细物体受采样密度限制。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame r-16-9"><img src="./assets/opt/image26.jpg" loading="lazy" decoding="async" alt="室内具身机器人面对反光黑玻璃灶台"></div>
+          <div class="ed-frame r-16-9"><img src="./assets/opt/image26.webp" loading="lazy" decoding="async" alt="室内具身机器人面对反光黑玻璃灶台"></div>
           <figcaption class="ed-cap"><b>室内精细操作 · 真实痛点</b> — 面对反光黑玻璃灶台与精细旋钮，多径反射与传统匹配失真会让机器人失去空间坐标。</figcaption>
         </figure>
       </div>
@@ -649,30 +662,30 @@ footer.site-footer{
     <div class="wide">
       <div class="fig-block fig-grid-2">
         <figure class="ed-fig">
-          <div class="ed-frame dark r-16-9"><img src="./assets/opt/image36.jpg" loading="lazy" decoding="async" alt="关闭投影时的红外图像"></div>
+          <div class="ed-frame dark r-16-9"><img src="./assets/opt/image36.webp" loading="lazy" decoding="async" alt="关闭投影时的红外图像"></div>
           <figcaption class="ed-cap"><b>关闭散斑投影（Gemini 335L）</b> — 光滑桌面与纯色背景缺乏纹理特征，被动双目难以匹配。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame dark r-16-9"><img src="./assets/opt/image38.jpg" loading="lazy" decoding="async" alt="开启散斑投影后的红外图像"></div>
+          <div class="ed-frame dark r-16-9"><img src="./assets/opt/image38.webp" loading="lazy" decoding="async" alt="开启散斑投影后的红外图像"></div>
           <figcaption class="ed-cap"><span class="accent">开启主动散斑投影</span> — 高密度红外散斑均匀覆盖桌面与物体，为三角测距注入强特征。</figcaption>
         </figure>
       </div>
 
       <div class="fig-block fig-grid-4">
         <figure class="ed-fig">
-          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image69.jpg" loading="lazy" decoding="async" alt="透明塑料瓶红外观测"></div>
+          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image69.webp" loading="lazy" decoding="async" alt="透明塑料瓶红外观测"></div>
           <figcaption class="ed-cap"><b>透明塑料瓶 · 红外观测</b> — 散斑穿透瓶身产生折射。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image70.png" loading="lazy" decoding="async" alt="透明塑料瓶原生深度漏测"></div>
+          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image70.webp" loading="lazy" decoding="async" alt="透明塑料瓶原生深度漏测"></div>
           <figcaption class="ed-cap"><b>原生深度 · 瓶身破碎</b> — 黑色区域均为深度空洞。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image71.jpg" loading="lazy" decoding="async" alt="高反光镜子红外观测"></div>
+          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image71.webp" loading="lazy" decoding="async" alt="高反光镜子红外观测"></div>
           <figcaption class="ed-cap"><b>高反光镜子 · 红外观测</b> — 镜面反射导致散斑消失。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image72.png" loading="lazy" decoding="async" alt="高反光镜子原生深度漏测"></div>
+          <div class="ed-frame dark r-5-3"><img src="./assets/opt/image72.webp" loading="lazy" decoding="async" alt="高反光镜子原生深度漏测"></div>
           <figcaption class="ed-cap"><b>原生深度 · 大面积漏测</b> — 倾斜镜面整体缺失。</figcaption>
         </figure>
       </div>
@@ -840,15 +853,15 @@ footer.site-footer{
 
       <div class="fig-block fig-grid-3">
         <figure class="ed-fig">
-          <div class="ed-frame paper-sheet"><img src="./assets/opt/image74.jpg" loading="lazy" decoding="async" alt="CVPR 2018 Optimal Structured Light a la Carte"></div>
+          <div class="ed-frame paper-sheet"><img src="./assets/opt/image74.webp" loading="lazy" decoding="async" alt="CVPR 2018 Optimal Structured Light a la Carte"></div>
           <figcaption class="ed-cap"><b>2018 · CVPR Spotlight</b><br>可学习的结构光图案设计：打破手工编码，按物理系统约束自动寻优结构光图案。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame paper-sheet"><img src="./assets/opt/image75.jpg" loading="lazy" decoding="async" alt="CVPR 2020 Optical Stochastic Gradient Descent"></div>
+          <div class="ed-frame paper-sheet"><img src="./assets/opt/image75.webp" loading="lazy" decoding="async" alt="CVPR 2020 Optical Stochastic Gradient Descent"></div>
           <figcaption class="ed-cap"><b>2020–21 · CVPR / ICCP 最佳海报奖</b><br>真实光学系统联合优化（Optical SGD）：将真实相机、镜头与投影仪直接纳入端到端训练闭环。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame paper-sheet" style="border-color:var(--clay)"><img src="./assets/opt/image76.jpg" loading="lazy" decoding="async" alt="SIGGRAPH Asia 2025 Robust Single-shot Structured Light 3D Imaging via Neural Feature Decoding"></div>
+          <div class="ed-frame paper-sheet" style="border-color:var(--clay)"><img src="./assets/opt/image76.webp" loading="lazy" decoding="async" alt="SIGGRAPH Asia 2025 Robust Single-shot Structured Light 3D Imaging via Neural Feature Decoding"></div>
           <figcaption class="ed-cap"><span class="accent">2025 · SIGGRAPH Asia</span><br>单帧神经结构光解码（NSL）：在特征空间融合已知投影约束与单目视觉先验，正式开启学习解码时代。</figcaption>
         </figure>
       </div>
@@ -860,7 +873,7 @@ footer.site-footer{
           <span>PHYSICS-INFORMED MATCHING + MONOCULAR PRIOR REFINEMENT</span>
         </div>
         <div class="ed-frame pad">
-          <img src="./assets/opt/image77.png" loading="lazy" decoding="async" alt="DepthCore 神经结构光两阶段架构图">
+          <img src="./assets/opt/image77.webp" loading="lazy" decoding="async" alt="DepthCore 神经结构光两阶段架构图">
         </div>
         <div class="notes-3">
           <div>
@@ -881,22 +894,22 @@ footer.site-footer{
       <!-- PPT Slide 39 (Curves) + Slide 45 (Mirror Pixel Error) -->
       <div class="fig-block fig-grid-2">
         <figure class="ed-fig">
-          <div class="ed-frame pad"><img src="./assets/opt/image91.png" loading="lazy" decoding="async" alt="Orbbec RMSE 精度对比曲线"></div>
+          <div class="ed-frame pad"><img src="./assets/opt/image91.webp" loading="lazy" decoding="async" alt="Orbbec RMSE 精度对比曲线"></div>
           <figcaption class="ed-cap"><b>同硬件测距精度曲线（Orbbec · RMSE）</b> — 0.2 m 至 2 m 全程精度提升 <b>10× 至 585×</b>，近场维持亚毫米级。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame pad"><img src="./assets/opt/image92.png" loading="lazy" decoding="async" alt="Orbbec 深度覆盖率对比曲线"></div>
+          <div class="ed-frame pad"><img src="./assets/opt/image92.webp" loading="lazy" decoding="async" alt="Orbbec 深度覆盖率对比曲线"></div>
           <figcaption class="ed-cap"><b>同硬件覆盖率曲线（Orbbec）</b> — 0.2 m 近距抓取区原生覆盖率骤降，NSL 全距离保持近 <b>100%</b> 完整输出。</figcaption>
         </figure>
       </div>
 
       <div class="fig-block fig-grid-2">
         <figure class="ed-fig">
-          <div class="ed-frame pad"><img src="./assets/opt/image133.png" loading="lazy" decoding="async" alt="高反光镜子斜面原生深度逐像素误差"></div>
+          <div class="ed-frame pad"><img src="./assets/opt/image133.webp" loading="lazy" decoding="async" alt="高反光镜子斜面原生深度逐像素误差"></div>
           <figcaption class="ed-cap"><b>高反光镜子斜面 · 相机原生误差图</b> — 大片灰色区域表示算法完全漏测空洞。</figcaption>
         </figure>
         <figure class="ed-fig">
-          <div class="ed-frame pad"><img src="./assets/opt/image134.png" loading="lazy" decoding="async" alt="高反光镜子斜面 NSL 逐像素误差"></div>
+          <div class="ed-frame pad"><img src="./assets/opt/image134.webp" loading="lazy" decoding="async" alt="高反光镜子斜面 NSL 逐像素误差"></div>
           <figcaption class="ed-cap"><span class="accent">高反光镜子斜面 · DepthCore NSL 误差图</span> — 面板与桌面完整覆盖且呈极低误差色。</figcaption>
         </figure>
       </div>
@@ -914,10 +927,10 @@ footer.site-footer{
     </div>
 
     <figure class="wide demo-fig" id="dcFig">
-      <p class="cap" id="dcCap">加载中…</p>
+      <p class="cap" id="dcCap"><b>矿泉水瓶</b> · 实时像素级深度对比</p>
       <div class="stage dc" id="dcStage">
         <div class="six" id="dcGrid"></div>
-        <div class="veil on" id="dcVeil"><div>正在加载深度数据…</div></div>
+        <div class="veil" id="dcVeil"><div></div></div>
       </div>
       <div class="ctrl sp">
         <div class="seg" id="dcScene" role="group" aria-label="场景"></div>
@@ -1015,7 +1028,7 @@ footer.site-footer{
       </div>
       <figure class="wide demo-fig" id="manFig">
         <div class="man-head"><p class="cap"><b>同一任务，四种深度输入。</b> 点击画面或右侧标签，同步查看 Agent 的测距与夹爪控制轨迹。</p></div>
-        <p class="man-status" id="manStatus" role="status">正在准备操作回放…</p>
+        <p class="man-status" id="manStatus" role="status"></p>
         <div class="stage man-stage">
           <div class="quad" id="manQuad"></div>
           <aside class="man-agent" id="manAgent" aria-label="Agent 执行轨迹">
@@ -1105,17 +1118,17 @@ footer.site-footer{
       </div>
       <div class="wide">
         <figure class="ed-fig fig-block" style="max-width:860px;margin-inline:auto">
-          <div class="ed-frame r-16-9"><video src="./assets/ppt/media19.mp4" poster="./assets/opt/image138.jpg" autoplay loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>
+          <div class="ed-frame r-16-9"><video src="./assets/ppt/media19.mp4" poster="./assets/opt/image138.webp" autoplay loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>
           <figcaption class="ed-cap"><b>27,002 帧 · 跨房间相连教室</b> — 长时观测与重访，全局重建连贯一致。</figcaption>
         </figure>
 
         <div class="fig-block fig-grid-2" style="margin-top:24px">
           <figure class="ed-fig">
-            <div class="ed-frame r-16-9"><img src="./assets/opt/image139.jpg" loading="lazy" decoding="async" alt="ReCall-SLAM 30079 帧阶梯教室建图"></div>
+            <div class="ed-frame r-16-9"><img src="./assets/opt/image139.webp" loading="lazy" decoding="async" alt="ReCall-SLAM 30079 帧阶梯教室建图"></div>
             <figcaption class="ed-cap"><span class="accent">ReCall-SLAM · 30,079 帧</span> — 阶梯教室超长序列精准闭环与轨迹对齐。</figcaption>
           </figure>
           <figure class="ed-fig">
-            <div class="ed-frame r-16-9"><img src="./assets/opt/image140.jpg" loading="lazy" decoding="async" alt="VGGT-SLAM 2.0-D 对比"></div>
+            <div class="ed-frame r-16-9"><img src="./assets/opt/image140.webp" loading="lazy" decoding="async" alt="VGGT-SLAM 2.0-D 对比"></div>
             <figcaption class="ed-cap"><b>VGGT-SLAM 2.0-D 对比</b> — 相同 30,079 帧长序列下的重建一致性对照。</figcaption>
           </figure>
         </div>
@@ -1128,7 +1141,7 @@ footer.site-footer{
       <div class="wide">
         <div class="fig-block fig-grid-2" style="align-items:center">
           <figure class="ed-fig">
-            <div class="ed-frame dark"><img src="./assets/opt/image147.jpg" loading="lazy" decoding="async" alt="第一视角拆包装观测、原生深度与 NSL 深度对照"></div>
+            <div class="ed-frame dark"><img src="./assets/opt/image147.webp" loading="lazy" decoding="async" alt="第一视角拆包装观测、原生深度与 NSL 深度对照"></div>
             <figcaption class="ed-cap"><b>拆包装近场实测</b> — 相机原生深度（右上）大面积漏测，DepthCore NSL（下）完整还原手与物体的毫米级空间关系。</figcaption>
           </figure>
           <div>
@@ -1259,7 +1272,7 @@ window.dcLoadImg = function(rel) {
       if (!doc?.body) return;
       const resize = () => {
         const h = Math.ceil(doc.body.getBoundingClientRect().height);
-        if (h > 0 && Math.abs(frame.getBoundingClientRect().height - h) > 1) frame.style.height = h + 'px';
+        if (h > 0 && Math.abs(frame.getBoundingClientRect().height - h) > 1) frame.style.height = h + 'px'; frame.classList.add('loaded');
       };
       observer = new ResizeObserver(resize);
       observer.observe(doc.body);
@@ -1512,28 +1525,26 @@ window.dcLoadImg = function(rel) {
         m.tab.onclick=m.select.onclick=()=>select(i);
       });
       select(0);
-      atlas=document.createElement('video');
-      atlas.id='manAtlas';atlas.className='man-atlas';atlas.muted=true;atlas.playsInline=true;atlas.crossOrigin='anonymous';atlas.preload='auto';atlas.setAttribute('aria-hidden','true');root.append(atlas);
-      atlas.addEventListener('seeked',()=>{drawFrame();render();});
-      atlas.addEventListener('ended',()=>{current=duration;pause();});
-      const vidRel = relBase + data.playback.video;
-      try {
-        const localResp = await fetch(window.DC_LOCAL + vidRel);
-        if (localResp.ok) {
-          const blob = await localResp.blob();
-          atlas.src = URL.createObjectURL(blob);
-        } else { atlas.src = window.DC_REMOTE + vidRel; }
-      } catch(e) { atlas.src = window.DC_REMOTE + vidRel; }
-      await new Promise((resolve,reject)=>{
-        atlas.addEventListener('loadeddata',resolve,{once:true});
-        atlas.addEventListener('error',reject,{once:true});
-        atlas.load();
-      });
-      drawFrame();
       playButton.disabled=false;
       status.textContent='';
       status.classList.remove('loading');
-    } catch(error) {status.classList.remove('loading'); status.textContent='操作视频加载超时，请刷新重试。';}
+      atlas=document.createElement('video');
+      atlas.id='manAtlas';atlas.className='man-atlas';atlas.muted=true;atlas.playsInline=true;atlas.crossOrigin='anonymous';atlas.preload='metadata';atlas.setAttribute('aria-hidden','true');root.append(atlas);
+      const manStage = root.querySelector('.man-stage');
+      atlas.addEventListener('waiting',()=>manStage?.classList.add('is-loading'));
+      atlas.addEventListener('canplay',()=>{manStage?.classList.remove('is-loading');drawFrame();});
+      atlas.addEventListener('loadeddata',()=>{manStage?.classList.remove('is-loading');drawFrame();});
+      atlas.addEventListener('seeked',()=>{drawFrame();render();});
+      atlas.addEventListener('ended',()=>{current=duration;pause();});
+      const vidRel = relBase + data.playback.video;
+      atlas.addEventListener('error',()=>{
+        if (atlas.src && !atlas.src.startsWith(window.DC_REMOTE)) {
+          atlas.src = window.DC_REMOTE + vidRel;
+          atlas.load();
+        }
+      });
+      atlas.src = window.DC_LOCAL + vidRel;
+    } catch(error) {status.classList.remove('loading'); status.textContent='';}
   }
   playButton.onclick=()=>playing?pause():play();
   scrub.addEventListener('input',()=>seek(Number(scrub.value)));
@@ -1555,8 +1566,6 @@ window.dcLoadImg = function(rel) {
   function start(){
     if (initialized) return;
     initialized = true;
-    status.textContent = '正在加载操作回放';
-    status.classList.add('loading');
     init();
   }
   new IntersectionObserver((entries, observer) => {
@@ -1659,23 +1668,26 @@ function tick(){
 atlas.addEventListener('seeked', draw);
 atlas.addEventListener('ended', () => { cur = DUR; setPlaying(false); render(cur); });
 async function load(){
+  const navStage = $('#navFig .stage');
   atlas.crossOrigin = 'anonymous';
+  atlas.preload = 'metadata';
+  atlas.addEventListener('waiting', () => navStage?.classList.add('is-loading'));
+  atlas.addEventListener('canplay', () => { navStage?.classList.remove('is-loading'); draw(); });
   atlas.addEventListener('loadeddata', () => {
     ready = true; lastPi = -1;
+    navStage?.classList.remove('is-loading');
     $('#navFig').classList.add('ready');
     atlas.currentTime = cur > 0 ? cur : 0.001;
     render(cur);
     if (wantPlay) { wantPlay = false; setPlaying(true); }
   }, {once:true});
-  atlas.addEventListener('canplay', draw, {once:true});
-  try {
-    const localResp = await fetch(window.DC_LOCAL + 'media/atlas.mp4');
-    if (localResp.ok) {
-      const blob = await localResp.blob();
-      atlas.src = URL.createObjectURL(blob);
-    } else { atlas.preload = 'auto'; atlas.src = window.DC_REMOTE + 'media/atlas.mp4?v=spectral'; }
-  } catch (e) { atlas.preload = 'auto'; atlas.src = window.DC_REMOTE + 'media/atlas.mp4?v=spectral'; }
-  atlas.load();
+  atlas.addEventListener('error', () => {
+    if (atlas.src && !atlas.src.startsWith(window.DC_REMOTE)) {
+      atlas.src = window.DC_REMOTE + 'media/atlas.mp4?v=spectral';
+      atlas.load();
+    }
+  });
+  atlas.src = window.DC_LOCAL + 'media/atlas.mp4';
 }
 $('#play').onclick = () => setPlaying(!playing);
 const track = $('#track');
@@ -1943,9 +1955,9 @@ async function fetchScene(id, m){
 }
 async function load(){
   const s = ++seq;
-  $('#dcVeil').classList.add('on');
+  $('#dcStage').classList.add('is-loading');
+  $('#dcVeil').classList.remove('on');
   $('#dcCap').innerHTML = `<b>${label(scene)}</b> · 实时像素级深度对比`;
-  $('#dcVeil').innerHTML = `<div>${data.gt ? '正在切换场景…' : '正在加载高精度深度数据…'}</div>`;
   try {
     const sc = await fetchScene(scene, mode);
     if (s !== seq) return;
@@ -1958,9 +1970,13 @@ async function load(){
     outlines.gt = null;
     scale = 1; px = 0; py = 0; lastView = [1,0,0].join();
     lo = 450; hi = 2600; computeRange(); paint(); showStats(); showKey(); draw();
-    $('#dcVeil').classList.remove('on');
+    $('#dcStage').classList.remove('is-loading');
   } catch (e) {
-    if (s === seq) $('#dcVeil').innerHTML = `<div>${e.message}<small>请稍后重试或切换已缓存场景</small></div>`;
+    if (s === seq) {
+      $('#dcStage').classList.remove('is-loading');
+      $('#dcVeil').classList.add('on');
+      $('#dcVeil').innerHTML = `<div>${e.message}<small>请稍后重试或切换已缓存场景</small></div>`;
+    }
   }
 }
 function segGroup(el, fn){ el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
