@@ -1384,14 +1384,14 @@ footer.site-footer{
                 <source src="./demo-cache/umi/peg-dp.mp4" type="video/mp4">
               </video>
               <span class="tag">RGB</span>
-              <span class="chip">Fail<span class="mark no">✗</span></span>
+              <span class="chip" id="umiRgbRes" hidden>Fail<span class="mark no">✗</span></span>
             </div>
             <div class="tile w" style="--c:var(--clay)">
               <video id="umiDepth" playsinline muted preload="metadata" poster="./demo-cache/umi/peg-dp3-poster.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
                 <source src="./demo-cache/umi/peg-dp3.mp4" type="video/mp4">
               </video>
               <span class="tag">Learned active depth</span>
-              <span class="chip">Success<span class="mark ok">✓</span></span>
+              <span class="chip" id="umiDepthRes" hidden>Success<span class="mark ok">✓</span></span>
             </div>
           </div>
         </div>
@@ -2322,10 +2322,14 @@ new IntersectionObserver(es => {
     const fmt = t => `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
     const dur = () => Math.max(v1.duration || 0, v2.duration || 0) || 10;
     const lead = () => (v2.duration || 0) >= (v1.duration || 0) ? v2 : v1;
+    const r1 = cfg.r1 ? document.getElementById(cfg.r1) : null;
+    const r2 = cfg.r2 ? document.getElementById(cfg.r2) : null;
     const updateUI = () => {
       const d = dur(), t = Math.min(d, lead().currentTime || 0);
       scrub.max = d; scrub.value = t;
       timeEl.textContent = `${fmt(t)} / ${fmt(d)}`;
+      if (r1) r1.hidden = !(v1.duration && (v1.ended || v1.currentTime >= v1.duration - 0.12));
+      if (r2) r2.hidden = !(v2.duration && (v2.ended || v2.currentTime >= v2.duration - 0.12));
     };
     const tick = () => {
       if (!playing) return;
@@ -2373,7 +2377,7 @@ new IntersectionObserver(es => {
     v2.addEventListener('loadedmetadata', updateUI);
   }
   bindDualSync({v1:'egoOurs', v2:'egoBase', play:'egoPlay', restart:'egoRestart', scrub:'egoScrub', time:'egoTime', stage:'egoStage', rate:1});
-  bindDualSync({v1:'umiRgb', v2:'umiDepth', play:'umiPlay', restart:'umiRestart', scrub:'umiScrub', time:'umiTime', stage:'umiStage', rate:1});
+  bindDualSync({v1:'umiRgb', v2:'umiDepth', r1:'umiRgbRes', r2:'umiDepthRes', play:'umiPlay', restart:'umiRestart', scrub:'umiScrub', time:'umiTime', stage:'umiStage', rate:1});
 
   // Inject official DepthCore owl loader into every interactive stage
   document.querySelectorAll('.stage').forEach(stage => {
