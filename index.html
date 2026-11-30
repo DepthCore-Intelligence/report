@@ -1136,19 +1136,20 @@ footer.site-footer{
             <figcaption class="ed-cap"><b>拆包装近场实测</b> — 相机原生深度（右上）大面积漏测，DepthCore NSL（下）完整还原手与物体的毫米级空间关系。</figcaption>
           </figure>
           <div>
-            <h4 style="font-family:var(--serif);font-size:18px;font-weight:600;margin:0 0 8px;color:var(--ink)">近距手物交互：不同方法对比</h4>
-            <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 16px;line-height:1.75">
-              近距离手物交互存在显著遮挡、大视场畸变与光滑反光表面，对三维感知提出了极高挑战。<b>DepthCore NSL 平均误差仅 5.05 mm</b>，显著领先现有方法：
+            <h4 style="font-family:var(--serif);font-size:18px;font-weight:600;margin:0 0 8px;color:var(--ink)">近距手物交互：不同方法误差对比</h4>
+            <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 14px;line-height:1.75">
+              第一视角近距手物交互中，<b>DepthCore NSL 平均误差仅 5.05 mm</b>（≤25 mm 达标率 98.86%），较原生深度与传统方案实现数量级领先：
             </p>
             <table class="swiss-table" style="min-width:280px">
-              <thead><tr><th>方法</th><th>近距手物交互表现</th></tr></thead>
+              <thead><tr><th>方法</th><th class="num">MAE ↓</th><th class="num">覆盖 / 达标 ↑</th></tr></thead>
               <tbody>
-                <tr class="hl"><td>DepthCore NSL</td><td>边界清晰连续，平均误差 5.05 mm，完整还原手指与物体空间关系</td></tr>
-                <tr><td>相机原生深度</td><td>近场大面积漏测空洞，手部与桌面/包装交界严重缺失</td></tr>
-                <tr><td>传统双目（SGBM）</td><td>鱼眼畸变与弱纹理区匹配失效，误差高达数厘米级</td></tr>
-                <tr><td>单目大模型（DA2）</td><td>缺乏真实物理尺度锚点，存在明显尺度漂移，难以用于真机示教</td></tr>
+                <tr class="hl"><td>DepthCore NSL（第一视角）</td><td class="num em">5.05 mm</td><td class="num em">98.86%</td></tr>
+                <tr><td>相机原生深度（Raw Depth）</td><td class="num">18.40 mm</td><td class="num">74.38%</td></tr>
+                <tr><td>传统双目（SGBM · 鱼眼）</td><td class="num">58.95 mm</td><td class="num">68.78%</td></tr>
+                <tr><td>单目大模型（DA2 · 鱼眼）</td><td class="num">570.20 mm</td><td class="num">92.03%</td></tr>
               </tbody>
             </table>
+            <p style="font-size:11.5px;color:var(--ink-3);margin:10px 0 0">注：NSL 为第一视角近距测试集实测（RMSE 7.65 mm，≤25 mm 达标率 98.86%）；对比项为本页实测基准汇总值。</p>
           </div>
         </div>
       </div>
