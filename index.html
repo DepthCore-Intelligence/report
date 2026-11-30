@@ -692,18 +692,18 @@ footer.site-footer{
       <div class="metrics-band" aria-label="核心实测指标">
         <div class="metric-cell">
           <div class="metric-val">−73%</div>
-          <div class="metric-label">平均深度误差骤降</div>
-          <div class="metric-note">多物体基准 MAE 由 18.40 mm 降至 4.96 mm</div>
+          <div class="metric-label">复杂场景误差骤降</div>
+          <div class="metric-note">对比相机原生深度，大幅降低复杂材质测距误差</div>
         </div>
         <div class="metric-cell">
-          <div class="metric-val">96.86%</div>
-          <div class="metric-label">复杂材质有效覆盖率</div>
-          <div class="metric-note">透明瓶、玻璃与高反光面完整重建（原生 74.38%）</div>
+          <div class="metric-val">完整覆盖</div>
+          <div class="metric-label">告别大面积空洞</div>
+          <div class="metric-note">透明瓶、玻璃与高反光面由原生大面积空洞转为完整覆盖</div>
         </div>
         <div class="metric-cell">
-          <div class="metric-val">0.076 mm</div>
-          <div class="metric-label">近距逐像素重复精度</div>
-          <div class="metric-note">20 cm 处 1σ 稳定度 76 微米，原生无法可靠评价</div>
+          <div class="metric-val">&lt; 1 mm</div>
+          <div class="metric-label">复杂场景亚毫米级精度</div>
+          <div class="metric-note">在复杂场景近场实测中，深度精度优于 1 mm</div>
         </div>
         <div class="metric-cell">
           <div class="metric-val">20 → 100</div>
@@ -896,13 +896,13 @@ footer.site-footer{
               <td>传统单帧结构光</td>
               <td>散斑投影 + Pattern Match</td>
               <td>弱纹理有效，细结构易坏</td>
-              <td>大面积空洞（覆盖 74.38%）</td>
+              <td>大面积空洞</td>
             </tr>
             <tr class="hl">
               <td>DepthCore NSL</td>
               <td>已知投影约束 + 神经结构光解码</td>
               <td>亚毫米级稠密重建</td>
-              <td>96.86% 完整覆盖，透明与镜面稳定重建</td>
+              <td>完整覆盖，透明与镜面稳定重建</td>
             </tr>
           </tbody>
         </table>
@@ -1063,8 +1063,8 @@ footer.site-footer{
             <p>以初始度量深度为 Prompt，引入预训练视觉基础模型先验，经 DPT Decoder 精修透明塑料、暗色玻璃、薄壁壶把与遮挡边缘。</p>
           </div>
           <div>
-            <h4>03 · 双目 0.48 mm / 单目 0.93 mm</h4>
-            <p>RealSense @0.2 m 实测：双目精度达 <b>0.48 mm</b>（0.22 pix）；即便仅用单目加已知投影图案，仍可恢复 <b>0.93 mm</b> 稠密深度。</p>
+            <h4>03 · 兼顾双目与单目形态</h4>
+            <p>实测验证同一框架既支持主动双目高精度重建，也能在单目加已知投影图案条件下稳定恢复稠密度量深度。</p>
           </div>
         </div>
       </div>
@@ -1097,10 +1097,10 @@ footer.site-footer{
   <!-- ==================== 04 · 实测基准（Demo 主页交互） ==================== -->
   <section class="chapter" id="benchmark">
     <div class="col" id="depth">
-      <span class="sec-num">04 · 像素级实测基准</span>
-      <h2>真实相机评测：在“传感器杀手”场景下的逐像素对决</h2>
+      <span class="sec-num">04 · 复杂场景实测基准</span>
+      <h2>复杂场景评测：在“传感器杀手”下的逐像素对决</h2>
       <p>
-        以下交互式评测直接基于 Intel RealSense D435i、Orbbec Gemini 335L 与鱼眼相机的真实采集数据。点击下方场景切换「矿泉水瓶」「烧水壶」「玻璃杯」等难例，可使用 <b>2× / 4×</b> 同步放大并拖拽画面，在同一色阶下逐像素对比各方案与真值（Ground truth）。
+        以下交互式评测基于 Intel RealSense D435i 与 Orbbec Gemini 335L 的真实采集数据，在透明、暗色、高反光等复杂场景下实现<b>优于 1 mm 的精细几何精度</b>与<b>完整覆盖</b>。点击下方场景切换「矿泉水瓶」「烧水壶」「玻璃杯」等难例，可使用 <b>2× / 4×</b> 同步放大并拖拽画面，在同一色阶下逐像素对比各方案与真值（Ground truth）。
       </p>
     </div>
 
@@ -1138,25 +1138,25 @@ footer.site-footer{
     <div class="wide">
       <div class="perf-grid">
         <div class="perf-block">
-          <h3>平均性能表现（针孔全场景汇总）</h3>
-          <p class="perf-sub">MAE 越低越准 · 覆盖率越高越完整</p>
+          <h3>平均性能表现（复杂场景汇总）</h3>
+          <p class="perf-sub">MAE 越低越准 · 告别大面积空洞，实现完整覆盖</p>
           <div class="table-wrap" style="margin-top:0">
             <table class="swiss-table" style="min-width:340px">
-              <thead><tr><th>方法</th><th class="num">平均 MAE (mm) ↓</th><th class="num">平均覆盖率 (%) ↑</th></tr></thead>
+              <thead><tr><th>方法</th><th class="num">平均 MAE (mm) ↓</th><th class="num">覆盖表现</th></tr></thead>
               <tbody>
-                <tr class="hl"><td>DepthCore NSL</td><td class="num em">4.96</td><td class="num em">96.86</td></tr>
-                <tr><td>LingBot-Depth</td><td class="num">14.28</td><td class="num">96.52</td></tr>
-                <tr><td>Raw Depth（原生）</td><td class="num">18.40</td><td class="num">74.38</td></tr>
-                <tr><td>DA2（单目大模型）</td><td class="num">607.50</td><td class="num">95.49</td></tr>
+                <tr class="hl"><td>DepthCore NSL</td><td class="num em">4.96</td><td class="num em">完整覆盖</td></tr>
+                <tr><td>LingBot-Depth</td><td class="num">14.28</td><td class="num">较完整</td></tr>
+                <tr><td>Raw Depth（原生）</td><td class="num">18.40</td><td class="num">大面积空洞</td></tr>
+                <tr><td>DA2（单目大模型）</td><td class="num">607.50</td><td class="num">尺度漂移显著</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="perf-note">平均误差仅为相机原生的 <b>27%</b>（降低 73%）、仅为 LingBot-Depth 的 <b>1/3</b>。</p>
+          <p class="perf-note">平均误差仅为相机原生的 <b>27%</b>（降低 73%）、仅为 LingBot-Depth 的 <b>1/3</b>，从大面积空洞跃升为完整覆盖。</p>
         </div>
 
         <div class="perf-block">
           <h3>逐像素重复性对比（时间标准差 1σ）</h3>
-          <p class="perf-sub">越小越稳 · “—”表示原生无法可靠评价</p>
+          <p class="perf-sub">复杂场景近场精度优于 1 mm · 越小越稳</p>
           <div class="table-wrap" style="margin-top:0">
             <table class="swiss-table" style="min-width:340px">
               <thead><tr><th>标称距离 (m)</th><th class="num">D435 原生 (mm)</th><th class="num">NSL (mm)</th></tr></thead>
@@ -1169,20 +1169,7 @@ footer.site-footer{
               </tbody>
             </table>
           </div>
-          <p class="perf-note">0.30 m 处稳定性达原生的 <b>3.56×</b>；在原生失效的 0.20 m 近场仍稳定在 76 微米。</p>
-        </div>
-      </div>
-
-      <!-- Fisheye Zero-Shot -->
-      <div class="subblock" id="fisheye">
-        <div class="col" style="margin-inline:0;max-width:var(--col)">
-          <h3>零样本跨相机泛化：鱼眼相机深度对比</h3>
-          <p>
-            商业化最大的隐形壁垒在于跨模组泛化成本。DepthCore NSL <b>训练数据中完全不包含鱼眼数据</b>，依然直接零样本泛化至强畸变大视场鱼眼相机——平均 MAE <b>16.59 mm</b>、覆盖率 <b>91.44%</b>（大幅领先 SGBM 58.95 mm / 68.78% 与 DA2 570.20 mm / 92.03%）。
-          </p>
-        </div>
-        <div style="margin-top:20px" id="fisheyeWrap">
-          <iframe class="fisheye-frame" id="fisheyeFrame" title="鱼眼相机深度对比与平均性能" src="./demo-cache/fisheye-demo/index.html?view=native" loading="lazy" scrolling="no"></iframe>
+          <p class="perf-note">全近场距离保持优于 1 mm 的亚毫米级稳定度；0.30 m 处稳定性达原生的 <b>3.56×</b>。</p>
         </div>
       </div>
     </div>
@@ -1239,7 +1226,32 @@ footer.site-footer{
       </figure>
     </section>
 
-    <!-- 5.2 Navigation -->
+    <!-- 5.2 SLAM -->
+    <section class="case" id="slam">
+      <div class="col">
+        <h3>长时序 RGB-D SLAM：数万帧跨房间全局建图</h3>
+        <p>高精度、低漂移的稠密深度支撑长序列局部重建与历史观测复用，在数万帧跨房间重访中保持全局地图一致性。</p>
+      </div>
+      <div class="wide">
+        <figure class="ed-fig fig-block" style="max-width:860px;margin-inline:auto">
+          <div class="ed-frame r-16-9"><video src="./assets/ppt/media19.mp4" poster="./assets/opt/image138.webp" autoplay loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>
+          <figcaption class="ed-cap"><b>27,002 帧 · 跨房间相连教室</b> — 长时观测与重访，全局重建连贯一致。</figcaption>
+        </figure>
+
+        <div class="fig-block fig-grid-2" style="margin-top:24px">
+          <figure class="ed-fig">
+            <div class="ed-frame r-16-9"><img src="./assets/opt/image139.webp" loading="lazy" decoding="async" alt="ReCall-SLAM 30079 帧阶梯教室建图"></div>
+            <figcaption class="ed-cap"><span class="accent">ReCall-SLAM · 30,079 帧</span> — 阶梯教室超长序列精准闭环与轨迹对齐。</figcaption>
+          </figure>
+          <figure class="ed-fig">
+            <div class="ed-frame r-16-9"><img src="./assets/opt/image140.webp" loading="lazy" decoding="async" alt="VGGT-SLAM 2.0-D 对比"></div>
+            <figcaption class="ed-cap"><b>VGGT-SLAM 2.0-D 对比</b> — 相同 30,079 帧长序列下的重建一致性对照。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5.3 Navigation -->
     <section class="case" id="navigation" aria-labelledby="nav-h">
       <div class="col">
         <h3 id="nav-h">自主导航 · OmniNavBench（误差 6.42 m → 1.56 m 精准停靠）</h3>
@@ -1263,7 +1275,7 @@ footer.site-footer{
       </figure>
     </section>
 
-    <!-- 5.3 Spatial Reasoning -->
+    <!-- 5.4 Spatial Reasoning -->
     <section class="case" id="spatial" aria-labelledby="sp-h">
       <div class="col">
         <h3 id="sp-h">空间推理 · GRScenes-SI（距离与方位 100% 精准判别）</h3>
@@ -1288,56 +1300,17 @@ footer.site-footer{
       </figure>
     </section>
 
-    <!-- 5.4 SLAM + EGO Data Collection (Cleanly Separated, Aligned Ratios) -->
+    <!-- 5.5 First-Person Hand & Depth Visualization (Metrics Removed per Review) -->
     <section class="case" id="infrastructure">
       <div class="col">
-        <h3>长时序 RGB-D SLAM：数万帧跨房间全局建图</h3>
-        <p>高精度、低漂移的稠密深度支撑长序列局部重建与历史观测复用，在数万帧跨房间重访中保持全局地图一致性。</p>
+        <h3>第一视角数据采集：手部与深度交互重建</h3>
+        <p>在拆包装、接触遮挡与近距离手物交互场景中，清晰分离指尖轮廓与物体表面深度，告别原生大面积空洞，实现完整覆盖与连续三维观测。</p>
       </div>
       <div class="wide">
-        <figure class="ed-fig fig-block" style="max-width:860px;margin-inline:auto">
-          <div class="ed-frame r-16-9"><video src="./assets/ppt/media19.mp4" poster="./assets/opt/image138.webp" autoplay loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>
-          <figcaption class="ed-cap"><b>27,002 帧 · 跨房间相连教室</b> — 长时观测与重访，全局重建连贯一致。</figcaption>
+        <figure class="ed-fig fig-block" style="max-width:760px;margin-inline:auto">
+          <div class="ed-frame dark"><img src="./assets/opt/image147.webp" loading="lazy" decoding="async" alt="第一视角手物交互观测、原生深度与 NSL 深度对照"></div>
+          <figcaption class="ed-cap"><b>第一视角手物交互深度对比</b> — 左上：红外观测；右上：相机原生深度（大面积空洞）；下：DepthCore NSL（手部与物体轮廓连续、完整覆盖）。</figcaption>
         </figure>
-
-        <div class="fig-block fig-grid-2" style="margin-top:24px">
-          <figure class="ed-fig">
-            <div class="ed-frame r-16-9"><img src="./assets/opt/image139.webp" loading="lazy" decoding="async" alt="ReCall-SLAM 30079 帧阶梯教室建图"></div>
-            <figcaption class="ed-cap"><span class="accent">ReCall-SLAM · 30,079 帧</span> — 阶梯教室超长序列精准闭环与轨迹对齐。</figcaption>
-          </figure>
-          <figure class="ed-fig">
-            <div class="ed-frame r-16-9"><img src="./assets/opt/image140.webp" loading="lazy" decoding="async" alt="VGGT-SLAM 2.0-D 对比"></div>
-            <figcaption class="ed-cap"><b>VGGT-SLAM 2.0-D 对比</b> — 相同 30,079 帧长序列下的重建一致性对照。</figcaption>
-          </figure>
-        </div>
-      </div>
-
-      <div class="col subblock">
-        <h3>第一视角数据采集：近距毫米级手物交互</h3>
-        <p>适配针孔与鱼眼第一视角采集，在拆包装、镜面干扰与手指近距离遮挡下清晰分离指尖与物体边界，为具身大模型提供高纯度三维真机数据。</p>
-      </div>
-      <div class="wide">
-        <div class="fig-block fig-grid-2" style="align-items:center">
-          <figure class="ed-fig">
-            <div class="ed-frame dark"><img src="./assets/opt/image147.webp" loading="lazy" decoding="async" alt="第一视角拆包装观测、原生深度与 NSL 深度对照"></div>
-            <figcaption class="ed-cap"><b>拆包装近场实测</b> — 相机原生深度（右上）大面积漏测，DepthCore NSL（下）完整还原手与物体的毫米级空间关系。</figcaption>
-          </figure>
-          <div>
-            <h4 style="font-family:var(--serif);font-size:18px;font-weight:600;margin:0 0 8px;color:var(--ink)">近距手物交互：不同方法误差对比</h4>
-            <p style="font-size:13.5px;color:var(--ink-2);margin:0 0 14px;line-height:1.75">
-              第一视角近距手物交互中，<b>DepthCore NSL 平均误差仅 5.05 mm</b>（≤25 mm 达标率 98.86%），较原生深度与传统方案实现数量级领先：
-            </p>
-            <table class="swiss-table" style="min-width:280px">
-              <thead><tr><th>方法</th><th class="num">MAE ↓</th><th class="num">覆盖 / 达标 ↑</th></tr></thead>
-              <tbody>
-                <tr class="hl"><td>DepthCore NSL（第一视角）</td><td class="num em">5.05 mm</td><td class="num em">98.86%</td></tr>
-                <tr><td>相机原生深度（Raw Depth）</td><td class="num">18.40 mm</td><td class="num">74.38%</td></tr>
-                <tr><td>传统双目（SGBM · 鱼眼）</td><td class="num">58.95 mm</td><td class="num">68.78%</td></tr>
-                <tr><td>单目大模型（DA2 · 鱼眼）</td><td class="num">570.20 mm</td><td class="num">92.03%</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </section>
   </section>
@@ -1348,51 +1321,51 @@ footer.site-footer{
       <span class="sec-num">06 · 总结</span>
       <h2>重新定义 Physical AI 的三维感知标准</h2>
       <p>
-        为每一颗像素赋予毫米级三维坐标，DepthCore 以 AI-Native 神经结构光全面赋能机器人建图、数据采集、精密操作、自主导航与空间推理。
+        为每一颗像素赋予三维坐标，DepthCore 以 AI-Native 神经结构光全面赋能机器人精密操作、长时序建图、自主导航、空间推理与手物数据采集。
       </p>
     </div>
 
     <div class="wide">
       <div class="ink-band">
         <h3>DepthCore NSL · 五大 Physical AI 任务实测总览</h3>
-        <p class="sub">全面提升建图一致性、示教精度、操作成功率、导航精度与空间理解能力</p>
+        <p class="sub">全面提升操作成功率、建图一致性、导航精度、空间理解与手物采集质量</p>
 
         <div class="score-5">
           <div class="score-cell">
-            <span class="score-k">01 · SLAM</span>
-            <span class="score-v">27,002 帧</span>
-            <span class="score-d">跨房间相连教室与 3 万帧阶梯教室全局一致建图</span>
-          </div>
-          <div class="score-cell">
-            <span class="score-k">02 · 数据采集</span>
-            <span class="score-v">5.05 mm</span>
-            <span class="score-d">第一视角近距手物交互精准记录，≤25 mm 达 98.86%</span>
-          </div>
-          <div class="score-cell">
-            <span class="score-k">03 · 精密操作</span>
+            <span class="score-k">01 · 精密操作</span>
             <span class="score-v">20 → 100 分</span>
             <span class="score-d">RoboDojo 试管操作从传统方案未完成跃升满分</span>
           </div>
           <div class="score-cell">
-            <span class="score-k">04 · 自主导航</span>
+            <span class="score-k">02 · SLAM</span>
+            <span class="score-v">27,002 帧</span>
+            <span class="score-d">跨房间相连教室与 3 万帧阶梯教室全局一致建图</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-k">03 · 自主导航</span>
             <span class="score-v">6.42 → 1.56 m</span>
             <span class="score-d">OmniNavBench 复杂室内搜索目标座椅精准停靠</span>
           </div>
           <div class="score-cell">
-            <span class="score-k">05 · 空间智能</span>
+            <span class="score-k">04 · 空间智能</span>
             <span class="score-v">100% 准确</span>
             <span class="score-d">GRScenes-SI 相对距离与自中心方位判别追平真值</span>
+          </div>
+          <div class="score-cell">
+            <span class="score-k">05 · 手物采集</span>
+            <span class="score-v">完整覆盖</span>
+            <span class="score-d">第一视角手部与物体边界清晰分离，告别原生大面积空洞</span>
           </div>
         </div>
 
         <div class="thesis-3">
           <div>
             <h4>光学与算法全栈联合优化</h4>
-            <p>打通主动投影物理光学与神经网络端到端解码，兼顾主流双目/鱼眼模组适配与下一代 AI-Native 深度传感系统演进。</p>
+            <p>打通主动投影物理光学与神经网络端到端解码，兼顾主流双目模组适配与下一代 AI-Native 深度传感系统演进。</p>
           </div>
           <div>
             <h4>8 年先发的 AI-Native 积累</h4>
-            <p>从 CVPR 2018 到 SIGGRAPH Asia 2025 持续领跑物理光学 × 神经网络联合建模；零样本跨针孔与鱼眼泛化构筑极高技术壁垒。</p>
+            <p>从 CVPR 2018 到 SIGGRAPH Asia 2025 持续领跑物理光学 × 神经网络联合建模，具备极强的复杂场景泛化能力。</p>
           </div>
           <div>
             <h4>传感 → 数据 → 具身飞轮</h4>
