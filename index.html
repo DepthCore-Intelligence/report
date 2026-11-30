@@ -1338,51 +1338,36 @@ footer.site-footer{
       </figure>
     </section>
 
-    <!-- 5.5 EGO First-Person Data Collection: Depth-Empowered Hand Reconstruction -->
+    <!-- 5.5 EGO First-Person Data Collection: Synchronized Hand Reconstruction Comparison -->
     <section class="case" id="ego">
       <div class="col">
         <h3>第一视角数据采集（EGO）：深度赋能下的手部重建</h3>
         <p>高密度、连续稳定的第一视角深度观测直接赋能手部三维重建，在近距操作与遮挡交互中精准还原双手姿态与空间关系。</p>
       </div>
-      <div class="wide">
-        <div class="fig-block fig-grid-2">
-          <figure class="ed-fig">
-            <div class="ed-frame dark r-16-9">
-              <video controls playsinline muted preload="none" poster="./demo-cache/ego/ego-kitchen-ours-poster.webp" style="width:100%;height:100%;object-fit:cover">
-                <source src="./demo-cache/ego/ego-kitchen-ours.mp4" type="video/mp4">
-              </video>
-            </div>
-            <figcaption class="ed-cap"><span class="accent">Ours</span> — 场景一 · 深度赋能下的第一视角手部重建</figcaption>
-          </figure>
-          <figure class="ed-fig">
-            <div class="ed-frame dark r-16-9">
-              <video controls playsinline muted preload="none" poster="./demo-cache/ego/ego-kitchen-baseline-poster.webp" style="width:100%;height:100%;object-fit:cover">
-                <source src="./demo-cache/ego/ego-kitchen-baseline.mp4" type="video/mp4">
-              </video>
-            </div>
-            <figcaption class="ed-cap"><b>Strong baseline</b> — 场景一 · 对比方法</figcaption>
-          </figure>
-        </div>
-
-        <div class="fig-block fig-grid-2" style="margin-top:24px">
-          <figure class="ed-fig">
-            <div class="ed-frame dark r-16-9">
-              <video controls playsinline muted preload="none" poster="./demo-cache/ego/ego-cat-ours-poster.webp" style="width:100%;height:100%;object-fit:cover">
+      <figure class="wide demo-fig" id="egoFig">
+        <div class="stage dc" id="egoStage">
+          <div class="six">
+            <div class="tile w" style="--c:var(--clay)">
+              <video id="egoOurs" playsinline muted preload="metadata" poster="./demo-cache/ego/ego-cat-ours-poster.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
                 <source src="./demo-cache/ego/ego-cat-ours.mp4" type="video/mp4">
               </video>
+              <span class="tag">Ours</span>
             </div>
-            <figcaption class="ed-cap"><span class="accent">Ours</span> — 场景二 · 深度赋能下的第一视角手部重建</figcaption>
-          </figure>
-          <figure class="ed-fig">
-            <div class="ed-frame dark r-16-9">
-              <video controls playsinline muted preload="none" poster="./demo-cache/ego/ego-cat-baseline-poster.webp" style="width:100%;height:100%;object-fit:cover">
+            <div class="tile w" style="--c:var(--raw)">
+              <video id="egoBase" playsinline muted preload="metadata" poster="./demo-cache/ego/ego-cat-baseline-poster.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
                 <source src="./demo-cache/ego/ego-cat-baseline.mp4" type="video/mp4">
               </video>
+              <span class="tag">Strong baseline</span>
             </div>
-            <figcaption class="ed-cap"><b>Strong baseline</b> — 场景二 · 对比方法</figcaption>
-          </figure>
+          </div>
         </div>
-      </div>
+        <div class="ctrl man-ctrl">
+          <button class="play" id="egoPlay" aria-label="同步播放">▶</button>
+          <button id="egoRestart" aria-label="重新开始" title="重新开始">↺</button>
+          <input class="man-scrub" id="egoScrub" type="range" min="0" max="10" step="0.04" value="0" aria-label="手部重建回放进度">
+          <span class="time" id="egoTime">00:00 / 00:10</span>
+        </div>
+      </figure>
     </section>
 
     <!-- 5.6 UMI Demonstration Collection (Peg Insertion) -->
@@ -2314,6 +2299,52 @@ new IntersectionObserver(es => {
 
 /* ==================== 4. DepthCore Branded Stage Loaders & Synchronized Group Reveal ==================== */
 (() => {
+  // Synchronized dual-video controller for EGO Hand Reconstruction
+  const v1 = document.getElementById('egoOurs'), v2 = document.getElementById('egoBase');
+  const playBtn = document.getElementById('egoPlay'), restartBtn = document.getElementById('egoRestart');
+  const scrub = document.getElementById('egoScrub'), timeEl = document.getElementById('egoTime'), stage = document.getElementById('egoStage');
+  if (v1 && v2 && playBtn) {
+    let playing = false, raf = null;
+    const fmt = t => `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+    const dur = () => Math.min(v1.duration || 10, v2.duration || 10);
+    const updateUI = () => {
+      const d = dur(), t = Math.min(d, v1.currentTime || 0);
+      scrub.max = d; scrub.value = t;
+      timeEl.textContent = `${fmt(t)} / ${fmt(d)}`;
+    };
+    const tick = () => {
+      if (!playing) return;
+      if (Math.abs(v1.currentTime - v2.currentTime) > 0.12) v2.currentTime = v1.currentTime;
+      updateUI();
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      playing = false; v1.pause(); v2.pause(); cancelAnimationFrame(raf);
+      playBtn.textContent = '▶'; playBtn.classList.remove('loading'); stage?.classList.remove('is-loading');
+      updateUI();
+    };
+    const start = async () => {
+      const d = dur();
+      if (v1.currentTime >= d - 0.05) { v1.currentTime = 0; v2.currentTime = 0; }
+      playing = true; playBtn.textContent = 'Ⅱ';
+      if (v1.readyState < 3 || v2.readyState < 3) {
+        playBtn.classList.add('loading'); stage?.classList.add('is-loading');
+        v1.preload = 'auto'; v2.preload = 'auto';
+      }
+      try {
+        await Promise.all([v1.play(), v2.play()]);
+        if (Math.abs(v1.currentTime - v2.currentTime) > 0.06) v2.currentTime = v1.currentTime;
+        playBtn.classList.remove('loading'); stage?.classList.remove('is-loading');
+        tick();
+      } catch (e) { stop(); }
+    };
+    playBtn.onclick = () => playing ? stop() : start();
+    restartBtn.onclick = () => { stop(); v1.currentTime = 0; v2.currentTime = 0; updateUI(); };
+    scrub.addEventListener('input', () => { const t = +scrub.value; v1.currentTime = t; v2.currentTime = t; updateUI(); });
+    v1.addEventListener('ended', stop);
+    v1.addEventListener('loadedmetadata', updateUI);
+  }
+
   // Inject official DepthCore owl loader into every interactive stage
   document.querySelectorAll('.stage').forEach(stage => {
     if (stage.querySelector('.dc-stage-loader')) return;
