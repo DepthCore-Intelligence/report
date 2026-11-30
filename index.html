@@ -1339,17 +1339,36 @@ footer.site-footer{
       </figure>
     </section>
 
-    <!-- 5.5 First-Person Hand & Depth Visualization (Metrics Removed per Review) -->
+    <!-- 5.5 Data Collection: EGO + UMI (Peg Insertion) -->
     <section class="case" id="infrastructure">
       <div class="col">
-        <h3>第一视角数据采集：手部与深度交互重建</h3>
-        <p>在拆包装、接触遮挡与近距离手物交互场景中，清晰分离指尖轮廓与物体表面深度，告别原生大面积空洞，实现完整覆盖与连续三维观测。</p>
+        <h3>数据采集：EGO 第一视角与 UMI 示教采集</h3>
+        <p>同时覆盖第一视角手物交互（EGO）与手持示教（UMI）两类核心采集范式，告别原生大面积空洞，以完整清晰的近场三维几何支撑真机策略学习。</p>
       </div>
       <div class="wide">
         <figure class="ed-fig fig-block" style="max-width:760px;margin-inline:auto">
           <div class="ed-frame dark"><img src="./assets/opt/image147.webp" loading="lazy" decoding="async" alt="第一视角手物交互观测、原生深度与 NSL 深度对照"></div>
-          <figcaption class="ed-cap"><b>第一视角手物交互深度对比</b> — 左上：红外观测；右上：相机原生深度（大面积空洞）；下：DepthCore NSL（手部与物体轮廓连续、完整覆盖）。</figcaption>
+          <figcaption class="ed-cap"><b>EGO · 第一视角手物交互深度对比</b> — 左上：红外观测；右上：相机原生深度（大面积空洞）；下：DepthCore NSL（手部与物体轮廓连续、完整覆盖）。</figcaption>
         </figure>
+
+        <div class="fig-block fig-grid-2" style="margin-top:32px">
+          <figure class="ed-fig">
+            <div class="ed-frame dark r-16-9">
+              <video controls playsinline muted preload="none" poster="./demo-cache/umi/peg-dp-poster.webp" style="width:100%;height:100%;object-fit:cover">
+                <source src="./demo-cache/umi/peg-dp.mp4" type="video/mp4">
+              </video>
+            </div>
+            <figcaption class="ed-cap"><b>UMI · Peg Insertion · RGB</b></figcaption>
+          </figure>
+          <figure class="ed-fig">
+            <div class="ed-frame dark r-16-9">
+              <video controls playsinline muted preload="none" poster="./demo-cache/umi/peg-dp3-poster.webp" style="width:100%;height:100%;object-fit:cover">
+                <source src="./demo-cache/umi/peg-dp3.mp4" type="video/mp4">
+              </video>
+            </div>
+            <figcaption class="ed-cap"><span class="accent">UMI · Peg Insertion · Learned active depth</span></figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   </section>
@@ -1391,9 +1410,9 @@ footer.site-footer{
             <span class="score-d">GRScenes-SI 相对距离与自中心方位判别追平真值</span>
           </div>
           <div class="score-cell">
-            <span class="score-k">05 · 手物采集</span>
-            <span class="score-v">完整覆盖</span>
-            <span class="score-d">第一视角手部与物体边界清晰分离，告别原生大面积空洞</span>
+            <span class="score-k">05 · 数据采集</span>
+            <span class="score-v">EGO + UMI</span>
+            <span class="score-d">覆盖第一视角手物交互与 UMI 示教采集，完整覆盖近场几何</span>
           </div>
         </div>
 
