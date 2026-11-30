@@ -1379,19 +1379,21 @@ footer.site-footer{
       <figure class="wide demo-fig" id="umiFig">
         <div class="stage dc" id="umiStage">
           <div class="six">
-            <div class="tile w" style="--c:var(--raw)">
+            <div class="tile w" style="--c:var(--raw);--status:#f29c8a">
               <video id="umiRgb" playsinline muted preload="metadata" poster="./demo-cache/umi/peg-dp-poster.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
                 <source src="./demo-cache/umi/peg-dp.mp4" type="video/mp4">
               </video>
               <span class="tag">RGB</span>
-              <span class="chip" id="umiRgbRes" hidden>Fail<span class="mark no">✗</span></span>
+              <span class="man-outcome" id="umiRgbOut" hidden><i></i><span>未完成</span></span>
+              <div class="man-ended" id="umiRgbEnd" style="z-index:3"><strong>任务未完成</strong><small>Fail</small></div>
             </div>
-            <div class="tile w" style="--c:var(--clay)">
+            <div class="tile w" style="--c:var(--clay);--status:#8fd3a8">
               <video id="umiDepth" playsinline muted preload="metadata" poster="./demo-cache/umi/peg-dp3-poster.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
                 <source src="./demo-cache/umi/peg-dp3.mp4" type="video/mp4">
               </video>
               <span class="tag">Learned active depth</span>
-              <span class="chip" id="umiDepthRes" hidden>Success<span class="mark ok">✓</span></span>
+              <span class="man-outcome" id="umiDepthOut" hidden><i></i><span>成功</span></span>
+              <div class="man-ended" id="umiDepthEnd" style="z-index:3"><strong>任务成功</strong><small>Success</small></div>
             </div>
           </div>
         </div>
@@ -2322,14 +2324,20 @@ new IntersectionObserver(es => {
     const fmt = t => `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
     const dur = () => Math.max(v1.duration || 0, v2.duration || 0) || 10;
     const lead = () => (v2.duration || 0) >= (v1.duration || 0) ? v2 : v1;
-    const r1 = cfg.r1 ? document.getElementById(cfg.r1) : null;
-    const r2 = cfg.r2 ? document.getElementById(cfg.r2) : null;
+    const e1 = cfg.e1 ? document.getElementById(cfg.e1) : null;
+    const e2 = cfg.e2 ? document.getElementById(cfg.e2) : null;
+    const o1 = cfg.o1 ? document.getElementById(cfg.o1) : null;
+    const o2 = cfg.o2 ? document.getElementById(cfg.o2) : null;
     const updateUI = () => {
       const d = dur(), t = Math.min(d, lead().currentTime || 0);
       scrub.max = d; scrub.value = t;
       timeEl.textContent = `${fmt(t)} / ${fmt(d)}`;
-      if (r1) r1.hidden = !(v1.duration && (v1.ended || v1.currentTime >= v1.duration - 0.12));
-      if (r2) r2.hidden = !(v2.duration && (v2.ended || v2.currentTime >= v2.duration - 0.12));
+      const end1 = !!(v1.duration && (v1.ended || v1.currentTime >= v1.duration - 0.12));
+      const end2 = !!(v2.duration && (v2.ended || v2.currentTime >= v2.duration - 0.12));
+      if (e1) e1.classList.toggle('on', end1);
+      if (e2) e2.classList.toggle('on', end2);
+      if (o1) { o1.hidden = !end1; o1.classList.toggle('ended', end1); }
+      if (o2) { o2.hidden = !end2; o2.classList.toggle('ended', end2); }
     };
     const tick = () => {
       if (!playing) return;
@@ -2377,7 +2385,7 @@ new IntersectionObserver(es => {
     v2.addEventListener('loadedmetadata', updateUI);
   }
   bindDualSync({v1:'egoOurs', v2:'egoBase', play:'egoPlay', restart:'egoRestart', scrub:'egoScrub', time:'egoTime', stage:'egoStage', rate:1});
-  bindDualSync({v1:'umiRgb', v2:'umiDepth', r1:'umiRgbRes', r2:'umiDepthRes', play:'umiPlay', restart:'umiRestart', scrub:'umiScrub', time:'umiTime', stage:'umiStage', rate:1});
+  bindDualSync({v1:'umiRgb', v2:'umiDepth', e1:'umiRgbEnd', e2:'umiDepthEnd', o1:'umiRgbOut', o2:'umiDepthOut', play:'umiPlay', restart:'umiRestart', scrub:'umiScrub', time:'umiTime', stage:'umiStage', rate:1});
 
   // Inject official DepthCore owl loader into every interactive stage
   document.querySelectorAll('.stage').forEach(stage => {
